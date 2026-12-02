@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Gudang PKS — Offline</title>
+<style>
+:root{
+  --bg:#eef1ee; --surface:#ffffff; --surface2:#f4f6f4; --border:#cfd6cf;
+  --text:#17211a; --muted:#5c6b60; --green:#0e3b2e; --green2:#17604a; --gold:#c9a227;
+  --red:#b42318; --red-bg:#fef3f2; --green-bg:#ecfdf3;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1411; --surface:#1a211c; --surface2:#232b25; --border:#37443a; --text:#eef2ee; --muted:#a9b6ab; --green:#1f6b50; --green2:#2a8a68; --red-bg:#2b1715; --green-bg:#12291e; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+button,input{font:inherit}
+button,input,label.filebtn{min-height:48px}
+.topbar{background:var(--green);color:#fff;padding:16px}
+.topbar-inner{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topbar h1{margin:0;font-size:22px;line-height:1.1}
+.topbar p{margin:4px 0 0;font-size:13px;opacity:.9}
+.badge{background:#fff;color:#0e3b2e;font-weight:800;font-size:12px;padding:8px 11px;border-radius:999px;white-space:nowrap;display:inline-flex;gap:7px;align-items:center}
+.badge i{width:9px;height:9px;border-radius:50%;background:#12b76a;display:block}
+.wrap{max-width:960px;margin:0 auto;padding:14px 12px 40px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:18px}
+.muted{color:var(--muted);font-size:14px}
+label{font-size:14px;font-weight:700;display:block;margin:12px 0 5px}
+input{width:100%;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:12px;font-size:16px}
+.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.btn-green{background:var(--green);color:#fff}
+.btn-gold{background:var(--gold);color:#141414}
+.btn-outline{background:var(--surface);border:1.5px solid var(--border);color:var(--text)}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{min-height:44px;padding:9px 12px;font-size:14px;border-radius:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.search{font-size:17px;padding:14px}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+th{background:var(--green);color:#fff;font-size:13px;text-align:left;padding:11px 8px;line-height:1.25}
+td{padding:11px 8px;border-bottom:1px solid var(--border);font-size:15px;vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.sisa{font-weight:900;font-size:17px}
+.kode{font-weight:800;white-space:nowrap;font-size:14px}
+.nama{font-weight:700;min-width:90px}
+.tablebox{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);margin-bottom:14px}
+.summary{font-size:14px;color:var(--muted);margin:0 0 10px}
+.confirmbar{display:none;background:var(--red-bg);border:1.5px solid var(--red);border-radius:12px;padding:14px;margin-bottom:14px}
+.confirmbar.show{display:block}
+.toast{position:fixed;left:14px;right:14px;bottom:16px;background:#101828;color:#fff;padding:14px;border-radius:12px;font-weight:700;z-index:50;display:none;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none}
+@media(min-width:720px){.toast{left:auto;right:20px;max-width:400px}}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+details{border:1px solid var(--border);border-radius:12px;padding:6px 14px;background:var(--surface)}
+summary{font-weight:800;cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:15px}
+details ol{padding-left:20px;margin:6px 0 12px}
+details li{margin:6px 0;font-size:14px}
+.hidden-file{display:none}
+.habis{color:var(--red);font-weight:900}
+/* ---------- Menu / Tab ---------- */
+.menubar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;position:sticky;top:0;z-index:100;background:var(--bg);padding:8px 2px;pointer-events:auto;isolation:isolate}
+.tab-btn{flex:1 1 140px;min-width:0;border:2px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:16px 6px;font-weight:800;font-size:15px;cursor:pointer;min-height:64px;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:rgba(14,59,46,.18);pointer-events:auto;position:relative;z-index:101;user-select:none;-webkit-user-select:none;appearance:none;-webkit-appearance:none}
+.tab-btn:active{opacity:.82;transform:scale(.985)}
+.tab-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.tab-btn.active-gold{background:var(--gold);border-color:var(--gold);color:#141414}
+.view{display:none}
+.view.show{display:block}
+/* ---------- Pemilih barang (pencarian ~1000 item) ---------- */
+.pick-list{border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-top:8px;background:var(--surface)}
+.pick-item{display:flex;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--border);padding:12px 14px;cursor:pointer;gap:10px;align-items:center;color:var(--text)}
+.pick-item:last-child{border-bottom:0}
+.pick-item:active{background:var(--surface2)}
+.pick-item .pk{font-weight:800;font-size:13px;white-space:nowrap}
+.pick-item .pn{flex:1;font-weight:600;font-size:14px;min-width:0}
+.pick-item .ps{font-weight:900;white-space:nowrap;font-size:14px}
+.pick-note{padding:10px 14px;font-size:13px;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border)}
+.pick-empty{padding:18px 14px;text-align:center;color:var(--muted);font-size:14px}
+.selected-box{border:2px solid var(--green);background:var(--green-bg);border-radius:12px;padding:14px;margin-top:14px;display:none}
+.selected-box.show{display:block}
+.selected-box .sb-kode{font-weight:900;font-size:14px}
+.selected-box .sb-nama{font-weight:800;font-size:17px;margin:2px 0}
+.selected-box .sb-sisa{font-size:14px;color:var(--muted)}
+.err-msg{display:none;color:var(--red);font-weight:700;font-size:14px;margin-top:10px;background:var(--red-bg);border:1px solid var(--red);border-radius:10px;padding:10px 12px}
+.err-msg.show{display:block}
+.ok-msg{display:none;color:var(--green2);font-weight:700;font-size:14px;margin-top:10px;background:var(--green-bg);border:1px solid var(--green2);border-radius:10px;padding:10px 12px}
+.ok-msg.show{display:block}
+.divisi-badge{display:inline-block;background:var(--gold);color:#141414;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.history-item{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.history-item .h-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.history-item .h-nama{font-weight:800;font-size:15px;line-height:1.3}
+.history-item .h-meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+.history-item .h-jml{font-weight:900;font-size:18px;white-space:nowrap}
+.history-item .h-divisi{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.faktur-box{border:2px dashed var(--gold);background:var(--surface2);border-radius:12px;padding:14px;margin-top:16px}
+.faktur-box h3{margin:0 0 6px;font-size:16px}
+.faktur-item{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.faktur-item .fi-main{flex:1;min-width:0}
+.faktur-item .fi-nama{font-weight:800;font-size:14px;line-height:1.3}
+.faktur-item .fi-kode{font-size:12px;color:var(--muted);font-weight:700}
+.faktur-item .fi-jml{font-weight:900;font-size:17px;white-space:nowrap}
+.faktur-item .fi-hapus{flex:0 0 auto;min-height:44px;padding:8px 10px}
+.invoice-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.invoice-card .inv-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:8px}
+.invoice-card .inv-date{font-weight:900;font-size:15px}
+.invoice-card .inv-meta{font-size:13px;color:var(--muted)}
+.invoice-card ul{margin:6px 0 0;padding-left:18px}
+.invoice-card li{font-size:14px;margin:3px 0;line-height:1.4}
+.edit-banner{display:none;background:var(--gold);color:#141414;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;margin-top:14px;line-height:1.4}
+.edit-banner.show{display:block}
+select{width:100%;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:12px;font-size:16px;min-height:48px}
+textarea{width:100%;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:12px;font-size:16px;font-family:inherit}
+@media(max-width:480px){
+  th{font-size:12px;padding:10px 5px}
+  td{font-size:14px;padding:10px 5px}
+  td.sisa{font-size:16px}
+  .kode{font-size:13px}
+  .nama{min-width:0}
+  .tab-btn{font-size:14px;padding:16px 4px;min-height:64px}
+  .menubar{gap:6px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>🏭 Gudang PKS</h1>
+      <p>Catatan stok gudang — tanpa internet, data tersimpan di HP ini</p>
+    </div>
+    <span class="badge"><i></i>100% OFFLINE</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- MENU UTAMA — tombol asli, area ketuk besar, diikat via addEventListener + onclick cadangan -->
+  <nav class="menubar" aria-label="Menu utama" id="menubar">
+    <button type="button" class="tab-btn active" id="tabStok" data-view="stok">📦 Stok</button>
+    <button type="button" class="tab-btn" id="tabMasuk" data-view="masuk">⬇️ Barang Masuk</button>
+    <button type="button" class="tab-btn" id="tabKeluar" data-view="keluar">⬆️ Barang Keluar</button>
+    <button type="button" class="tab-btn" id="tabMaster" data-view="master">⚙️ Master Barang</button>
+  </nav>
+
+  <!-- KONFIRMASI IN-PAGE (pengganti confirm browser) -->
+  <div class="confirmbar" id="confirmBar">
+    <strong id="confirmText"></strong>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-red" id="confirmYes">Ya, Lanjutkan</button>
+      <button class="btn btn-outline" id="confirmNo">Batal</button>
+    </div>
+  </div>
+
+  <!-- ================= MENU: STOK (HANYA UNTUK MELIHAT) ================= -->
+  <div class="view show" id="viewStok">
+
+    <!-- CARI -->
+    <section class="card" style="padding:12px 16px">
+      <input id="searchInput" class="search" type="search" placeholder="🔍 Cari Kode atau Nama Barang…" autocomplete="off">
+      <p class="summary" id="summaryText" style="margin:10px 0 2px"></p>
+      <p class="summary" style="margin:0">Data awal: Daftar Persediaan Barang Oktober 2026 — PT Satria Multi Sukses (46 barang). Sisa Stok = Stok Awal + Masuk − Keluar. Menu Stok ini <strong>hanya untuk melihat</strong> — tidak ada form dan tidak ada tombol ubah / hapus di sini. Tambah barang baru atau edit barang yang sudah ada lewat menu <strong>⚙️ Master Barang</strong>. Catat barang lewat menu Barang Masuk / Barang Keluar.</p>
+    </section>
+
+    <!-- TABEL UTAMA : hanya 6 kolom data -->
+    <div class="tablebox">
+      <table aria-label="Tabel stok barang">
+        <thead>
+          <tr>
+            <th>Kode<br>Barang</th>
+            <th>Nama<br>Barang</th>
+            <th class="num">Stok<br>Awal</th>
+            <th class="num">Barang<br>Masuk</th>
+            <th class="num">Barang<br>Keluar</th>
+            <th class="num">Sisa<br>Stok</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty" id="emptyState" style="display:none">
+        <strong>Belum ada barang.</strong><br>Tambah barang lewat menu ⚙️ Master Barang, atau ketuk “Reset ke Data Awal (46 Barang)” di menu Master Barang untuk memuat lagi data awal.
+      </div>
+    </div>
+
+    <!-- EXPORT & BACKUP -->
+    <section class="card" aria-label="Export dan backup">
+      <h2>💾 Export &amp; Backup</h2>
+      <p class="muted">Data hanya ada di HP ini. Rutin buat backup — kalau HP hilang / rusak, data bisa dipulihkan dari file backup.</p>
+      <div class="row">
+        <button type="button" class="btn btn-green" id="btnExportCSV">⬇️ Export CSV Stok</button>
+        <button type="button" class="btn btn-gold" id="btnBackup">⬇️ Backup JSON</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn btn-outline" id="btnExportMasuk1">🧾 Export Faktur Masuk (CSV)</button>
+        <button type="button" class="btn btn-outline" id="btnExportKeluar1">🧾 Export Bukti Keluar — per Divisi (CSV)</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="btn btn-outline" for="importFile" style="text-align:center">⬆️ Import Backup JSON</label>
+        <input id="importFile" class="hidden-file" type="file" accept=".json,application/json">
+      </div>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">Tombol Reset dan Hapus Semua Data sengaja dipindah ke menu ⚙️ Master Barang, jauh dari daftar stok, supaya tidak salah ketuk saat hanya melihat stok.</p>
+    </section>
+
+    <!-- PANDUAN SINGKAT OFFLINE -->
+    <details>
+      <summary>❓ Cara pakai offline &amp; pasang di layar HP</summary>
+      <ol>
+        <li>Simpan file halaman ini di HP, lalu buka dengan <strong>Chrome</strong> — langsung jalan tanpa internet, tanpa install APK.</li>
+        <li>Supaya seperti aplikasi: di Chrome ketuk menu <strong>⋮</strong> → <strong>“Tambahkan ke Layar Utama” (Add to Home Screen)</strong> → <strong>Tambah</strong>.</li>
+        <li>Jangan pakai mode Incognito dan jangan hapus data Chrome untuk halaman ini — stok tersimpan di penyimpanan HP ini.</li>
+        <li>Rutin ketuk <strong>Backup JSON</strong> di atas, lalu simpan / kirim file-nya ke tempat aman saat ada sinyal.</li>
+      </ol>
+    </details>
+  </div>
+
+  <!-- ================= MENU: BARANG MASUK — FAKTUR PER TANGGAL ================= -->
+  <div class="view" id="viewMasuk">
+    <section class="card" aria-label="Catat barang masuk per faktur">
+      <h2>⬇️ Barang Masuk — Faktur per Tanggal</h2>
+      <p class="muted">Seperti faktur kertas: pilih <strong>tanggal</strong> dulu, lalu tambahkan <strong>beberapa jenis barang</strong> satu per satu ke daftar faktur di bawah. Stok <strong>belum berubah</strong> sampai kamu ketuk <strong>Simpan Faktur</strong> — jadi bisa cek dan koreksi dulu.</p>
+
+      <label for="masukTanggal">Tanggal Faktur *</label>
+      <input id="masukTanggal" type="date">
+      <label for="masukSupplier">Dari / Supplier / No. Faktur <span style="font-weight:400;color:var(--muted)">(opsional — contoh: Toko Sinar Jaya, FKT-012)</span></label>
+      <input id="masukSupplier" placeholder="Contoh: PT Sumber Teknik — Faktur 045" autocomplete="off">
+
+      <label for="masukSearch">Cari Barang untuk Ditambahkan</label>
+      <input id="masukSearch" class="search" type="search" placeholder="🔍 Ketik Kode atau Nama Barang…" autocomplete="off">
+      <div class="pick-list" id="masukList"></div>
+
+      <div class="selected-box" id="masukSelected">
+        <div class="sb-kode" id="masukSelKode"></div>
+        <div class="sb-nama" id="masukSelNama"></div>
+        <div class="sb-sisa" id="masukSelSisa"></div>
+      </div>
+
+      <form id="masukForm">
+        <label for="masukJumlah">Jumlah Masuk untuk Barang Ini</label>
+        <input id="masukJumlah" type="number" min="0" step="any" placeholder="0" inputmode="decimal">
+        <div class="err-msg" id="masukError"></div>
+        <div class="ok-msg" id="masukOk"></div>
+        <button type="submit" class="btn btn-outline" style="width:100%;margin-top:14px;border-color:var(--green);color:var(--green);font-weight:900">➕ Tambah ke Faktur Ini</button>
+        <p class="muted" style="margin-top:8px;font-size:13px">Tombol di atas hanya memasukkan barang ke daftar faktur (belum mengubah stok). Ulangi untuk barang berikutnya, lalu simpan faktur di bawah.</p>
+      </form>
+
+      <!-- DRAFT FAKTUR -->
+      <div class="edit-banner" id="masukEditBanner"></div>
+      <div class="faktur-box" id="fakturDraftBox">
+        <h3>🧾 Isi Faktur Ini <span id="fakturDraftInfo" style="font-weight:400;color:var(--muted);font-size:13px"></span></h3>
+        <div id="fakturDraftList"></div>
+        <p class="summary" id="fakturDraftTotal" style="margin:8px 0"></p>
+        <div class="err-msg" id="fakturError"></div>
+        <div class="ok-msg" id="fakturOk"></div>
+        <button type="button" class="btn btn-green" id="btnSimpanFaktur" style="width:100%;margin-top:10px">💾 Simpan Faktur — Tambahkan Semua ke Stok</button>
+        <button type="button" class="btn btn-outline" id="btnBatalFaktur" style="width:100%;margin-top:8px">🗑️ Kosongkan Daftar Faktur</button>
+        <button type="button" class="btn btn-outline" id="btnBatalEditMasuk" style="width:100%;margin-top:8px;display:none">↩️ Batal Edit — Kembali Buat Faktur Baru</button>
+      </div>
+      <p class="muted" style="margin-top:12px">Setelah faktur disimpan, semua barang di dalamnya masuk ke stok sekaligus dan tercatat di Riwayat Faktur Masuk di bawah.</p>
+    </section>
+
+    <!-- RIWAYAT FAKTUR MASUK -->
+    <section class="card" aria-label="Riwayat faktur barang masuk">
+      <h2>🧾 Riwayat Faktur Barang Masuk</h2>
+      <p class="muted">Setiap faktur yang sudah disimpan tampil per tanggal — lengkap dengan semua jenis barang di dalamnya. Paling baru di atas. Ketuk <strong>✏️ Edit / Tambah Barang</strong> pada faktur untuk membukanya lagi dan menambah barang ke faktur yang sama — tidak perlu buat faktur baru.</p>
+      <input id="masukHistorySearch" class="search" type="search" placeholder="🔍 Cari tanggal, supplier, nama atau kode barang…" autocomplete="off" style="margin-top:8px">
+      <p class="summary" id="masukHistorySummary" style="margin:10px 0"></p>
+      <div id="masukHistoryList"></div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="btn btn-outline" id="btnExportMasuk">⬇️ Export Faktur Masuk (CSV)</button>
+      </div>
+      <p class="muted" style="margin-top:10px;font-size:13px">File CSV berisi: Tanggal Faktur, Supplier / No. Faktur, Kode, Nama Barang, Jumlah Masuk, Sisa Setelah Masuk.</p>
+    </section>
+  </div>
+
+  <!-- ================= MENU: BARANG KELUAR — FAKTUR PER TANGGAL + DIVISI ================= -->
+  <div class="view" id="viewKeluar">
+    <section class="card" aria-label="Catat barang keluar per faktur">
+      <h2>⬆️ Barang Keluar — Faktur Serah Terima</h2>
+      <p class="muted">Sama seperti faktur kertas Bukti Pengeluaran Barang: satu faktur untuk <strong>satu tanggal</strong> dan <strong>satu Divisi</strong>. Isi tanggal + divisi dulu, lalu tambahkan <strong>beberapa jenis barang</strong> satu per satu ke daftar faktur. Stok <strong>belum berubah</strong> sampai kamu ketuk <strong>Simpan Faktur Keluar</strong>.</p>
+
+      <label for="keluarTanggal">Tanggal Faktur Keluar *</label>
+      <input id="keluarTanggal" type="date">
+
+      <label for="keluarDivisi">Divisi Penerima * <span style="font-weight:400;color:var(--muted)">— satu faktur ini untuk divisi ini</span></label>
+      <input id="keluarDivisi" list="divisiList" placeholder="Contoh: Press, Boiler, Bengkel…" autocomplete="off">
+      <datalist id="divisiList">
+        <option value="Produksi"></option>
+        <option value="Press"></option>
+        <option value="Boiler"></option>
+        <option value="Sterilizer"></option>
+        <option value="Clarifikasi"></option>
+        <option value="Kernel"></option>
+        <option value="Engine Room"></option>
+        <option value="Bengkel / Maintenance"></option>
+        <option value="Elektrik"></option>
+        <option value="Laboratorium"></option>
+        <option value="Kantor / Administrasi"></option>
+        <option value="Kebun / Afdeling"></option>
+        <option value="Transport / Workshop"></option>
+        <option value="Lainnya"></option>
+      </datalist>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Pilih dari daftar atau ketik sendiri. Wajib diisi — ini bukti barang diserahkan ke divisi mana.</p>
+
+      <label for="keluarPenerima">Nama Penerima <span style="font-weight:400;color:var(--muted)">(yang menerima barang — bila ada)</span></label>
+      <input id="keluarPenerima" placeholder="Contoh: Budi — Operator Press 2" autocomplete="off">
+
+      <label for="keluarKeterangan">Keterangan / Digunakan Untuk <span style="font-weight:400;color:var(--muted)">(untuk satu faktur ini — opsional)</span></label>
+      <input id="keluarKeterangan" placeholder="Contoh: Press No. 2, ganti baut press…" autocomplete="off">
+
+      <label for="keluarSearch">Cari Barang untuk Ditambahkan</label>
+      <input id="keluarSearch" class="search" type="search" placeholder="🔍 Ketik Kode atau Nama Barang…" autocomplete="off">
+      <div class="pick-list" id="keluarList"></div>
+
+      <div class="selected-box" id="keluarSelected">
+        <div class="sb-kode" id="keluarSelKode"></div>
+        <div class="sb-nama" id="keluarSelNama"></div>
+        <div class="sb-sisa" id="keluarSelSisa"></div>
+      </div>
+
+      <form id="keluarForm">
+        <label for="keluarJumlah">Jumlah Keluar untuk Barang Ini *</label>
+        <input id="keluarJumlah" type="number" min="0" step="any" placeholder="0" inputmode="decimal">
+        <div class="err-msg" id="keluarError"></div>
+        <div class="ok-msg" id="keluarOk"></div>
+        <button type="submit" class="btn btn-outline" style="width:100%;margin-top:14px;border-color:var(--gold);color:var(--text);font-weight:900">➕ Tambah ke Faktur Keluar Ini</button>
+        <p class="muted" style="margin-top:8px;font-size:13px">Tombol di atas hanya memasukkan barang ke daftar faktur (belum mengurangi stok). Ulangi untuk barang berikutnya dalam tanggal + divisi yang sama, lalu simpan faktur di bawah.</p>
+      </form>
+
+      <!-- DRAFT FAKTUR KELUAR -->
+      <div class="edit-banner" id="keluarEditBanner"></div>
+      <div class="faktur-box" id="fakturKeluarDraftBox">
+        <h3>🧾 Isi Faktur Keluar Ini <span id="fakturKeluarDraftInfo" style="font-weight:400;color:var(--muted);font-size:13px"></span></h3>
+        <div id="fakturKeluarDraftList"></div>
+        <p class="summary" id="fakturKeluarDraftTotal" style="margin:8px 0"></p>
+        <div class="err-msg" id="fakturKeluarError"></div>
+        <div class="ok-msg" id="fakturKeluarOk"></div>
+        <button type="button" class="btn btn-gold" id="btnSimpanFakturKeluar" style="width:100%;margin-top:10px">💾 Simpan Faktur Keluar — Kurangi Semua dari Stok</button>
+        <button type="button" class="btn btn-outline" id="btnBatalFakturKeluar" style="width:100%;margin-top:8px">🗑️ Kosongkan Daftar Faktur</button>
+        <button type="button" class="btn btn-outline" id="btnBatalEditKeluar" style="width:100%;margin-top:8px;display:none">↩️ Batal Edit — Kembali Buat Faktur Baru</button>
+      </div>
+      <p class="muted" style="margin-top:12px">Setelah faktur disimpan, semua barang di dalamnya keluar dari stok sekaligus dan tercatat sebagai satu serah terima di Riwayat di bawah. Faktur yang sudah tersimpan masih bisa dibuka lagi dengan tombol <strong>✏️ Edit / Tambah Barang</strong> untuk menambah barang di tanggal + divisi yang sama.</p>
+    </section>
+
+    <!-- RIWAYAT FAKTUR KELUAR / SERAH TERIMA -->
+    <section class="card" aria-label="Riwayat faktur barang keluar">
+      <h2>🧾 Riwayat Faktur Keluar — Serah Terima</h2>
+      <p class="muted">Ini bukti pengeluaran barang per faktur: tanggal, divisi, penerima, dan semua barang di dalamnya. Paling baru di atas. Ketuk <strong>✏️ Edit / Tambah Barang</strong> untuk menambah barang ke faktur yang sama.</p>
+      <input id="historySearch" class="search" type="search" placeholder="🔍 Cari divisi, tanggal, nama barang, atau penerima…" autocomplete="off" style="margin-top:8px">
+      <p class="summary" id="historySummary" style="margin:10px 0"></p>
+      <div id="keluarHistoryList"></div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="btn btn-outline" id="btnExportKeluar2">⬇️ Export Bukti Keluar (CSV)</button>
+      </div>
+      <p class="muted" style="margin-top:10px;font-size:13px">File CSV bukti keluar berisi: Tanggal Faktur, Kode, Nama Barang, Jumlah, Divisi, Penerima, Keterangan, Sisa Setelah Keluar — bisa dibuka di Excel / dibagikan ke atasan.</p>
+    </section>
+  </div>
+
+  <!-- ================= MENU: MASTER BARANG — TAMBAH & EDIT (TERPISAH DARI STOK) ================= -->
+  <div class="view" id="viewMaster">
+    <section class="card" aria-label="Penjelasan menu master barang">
+      <h2>⚙️ Master Barang — Tambah &amp; Edit</h2>
+      <p class="muted" style="margin:0">Menu ini khusus untuk mengurus <strong>data barang</strong>: menambah barang baru dan mengedit barang yang sudah ada. Sengaja dibuat <strong>terpisah dari menu Stok</strong>, supaya saat hanya melihat stok tidak ada form atau tombol yang bisa salah ketuk. Di menu ini juga <strong>tidak ada tombol Hapus</strong> — master barang tidak bisa dihapus per barang.</p>
+    </section>
+
+    <!-- FORM TAMBAH BARANG BARU : hanya Kode, Nama, Stok Awal -->
+    <section class="card" aria-label="Tambah barang baru">
+      <h2>➕ Tambah Barang Baru</h2>
+      <p class="muted">Hanya untuk barang yang <strong>belum ada</strong> di daftar. Kalau barangnya sudah ada dan hanya mau mengubah nama / kode / stok awalnya, pakai form Edit di bawah — jangan tambah baru, nanti jadi ganda.</p>
+      <form id="addForm">
+        <label for="fKode">Kode Barang</label>
+        <input id="fKode" placeholder="Contoh: 13400999" autocomplete="off" required>
+        <label for="fNama">Nama Barang</label>
+        <input id="fNama" placeholder="Contoh: BEARING 6205 (PCS) — satuan ditulis dalam kurung" autocomplete="off" required>
+        <label for="fStokAwal">Stok Awal</label>
+        <input id="fStokAwal" type="number" min="0" step="any" value="0" required>
+        <div class="err-msg" id="addError"></div>
+        <div class="ok-msg" id="addOk"></div>
+        <button type="submit" class="btn btn-green" style="width:100%;margin-top:16px">💾 Simpan Barang Baru</button>
+      </form>
+    </section>
+
+    <!-- FORM EDIT BARANG YANG SUDAH ADA -->
+    <section class="card" aria-label="Edit barang yang sudah ada">
+      <h2>✏️ Edit Barang yang Sudah Ada</h2>
+      <p class="muted">Cari dulu barangnya, ketuk untuk memilih, baru ubah isinya di form yang muncul. Perubahan <strong>belum tersimpan</strong> sampai kamu ketuk tombol Simpan Perubahan — jadi kalau salah pilih, tinggal ketuk Batal.</p>
+
+      <label for="masterSearch">Cari Barang untuk Diedit</label>
+      <input id="masterSearch" class="search" type="search" placeholder="🔍 Ketik Kode atau Nama Barang…" autocomplete="off">
+      <div class="pick-list" id="masterList"></div>
+
+      <div class="selected-box" id="masterSelected">
+        <div class="sb-kode" id="masterSelKode"></div>
+        <div class="sb-nama" id="masterSelNama"></div>
+        <div class="sb-sisa" id="masterSelSisa"></div>
+      </div>
+
+      <form id="editForm" style="display:none">
+        <div class="edit-banner show" id="masterEditBanner" style="margin-top:14px"></div>
+        <label for="editKode">Kode Barang</label>
+        <input id="editKode" autocomplete="off" required>
+        <label for="editNama">Nama Barang</label>
+        <input id="editNama" autocomplete="off" required>
+        <label for="editStokAwal">Stok Awal</label>
+        <input id="editStokAwal" type="number" min="0" step="any" required>
+        <p class="muted" id="editInfo" style="margin:10px 0 0;font-size:13px"></p>
+        <div class="err-msg" id="editError"></div>
+        <button type="submit" class="btn btn-green" style="width:100%;margin-top:14px">💾 Simpan Perubahan Barang Ini</button>
+        <button type="button" class="btn btn-outline" id="btnBatalEditMaster" style="width:100%;margin-top:8px">↩️ Batal — Jangan Simpan Perubahan</button>
+      </form>
+      <div class="ok-msg" id="editOk"></div>
+      <p class="muted" style="margin-top:12px;font-size:13px">Mengubah Kode atau Nama di sini juga memperbarui kode / nama barang yang sama di Riwayat Faktur Masuk dan Riwayat Faktur Keluar, supaya catatannya tetap nyambung. Jumlah Masuk dan Keluar yang sudah tercatat <strong>tidak berubah</strong> — yang bisa diubah hanya Kode, Nama, dan Stok Awal.</p>
+    </section>
+
+    <!-- ZONA HATI-HATI: reset & hapus semua (dipindah dari menu Stok) -->
+    <section class="card" aria-label="Reset dan hapus semua data">
+      <h2>⚠️ Zona Hati-hati</h2>
+      <p class="muted">Dua tombol ini memengaruhi <strong>semua</strong> data, jadi ditaruh di sini — jauh dari menu Stok dan dari form di atas — dan tetap meminta konfirmasi dulu sebelum jalan. Buat Backup JSON di menu Stok sebelum memakai salah satunya.</p>
+      <div class="row">
+        <button type="button" class="btn btn-outline" id="btnReset">↩️ Reset ke Data Awal (46 Barang)</button>
+        <button type="button" class="btn btn-red" id="btnClear">🗑️ Hapus Semua Data</button>
+      </div>
+    </section>
+  </div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'gudang_pks_simple_v1';
+var items = [];
+var keluarLog = [];
+var masukInvoices = [];
+var fakturDraft = [];
+var keluarInvoices = [];
+var keluarDraft = [];
+var editingMasukId = null;
+var editingKeluarId = null;
+var editingMasterId = null;
+var pendingAction = null;
+var currentView = 'stok';
+var selectedId = { masuk: null, keluar: null, master: null };
+var PICK_LIMIT = 60;
+
+/* Data awal: Daftar Persediaan Barang Oktober 2026 — PT Satria Multi Sukses.
+   Stok Awal = kolom STOCK, Masuk = 0, Keluar = 0, Sisa = Stok Awal.
+   Satuan ditulis dalam kurung di belakang Nama Barang. */
+var SEED = [
+['13400222','4B FLG UNIT UCF 212 (PCS)',4],
+['13400224','4B FLG UNIT UCF 214 (PCS)',8],
+['13400226','4B FLG UNIT UCF 217 (PCS)',3],
+['13400227','4B FLG UNIT UCF 218 (PCS)',4],
+['13400229','4B FLG UNIT UCT 215 (PCS)',2],
+['13400763','ADAPTER FAN PN 4N-3123 (PCS)',1],
+['13400181','ADAPTER H 319 (PCS)',2],
+['13400548','ADAPTER SKF HE 317 (UNIT)',5],
+['13400133','ADAPTER SLEAVE H 315 (PCS)',7],
+['13400581','ADAPTER SLEVE H313 (PCS)',2],
+['13400385','ADAPTOR AHX 3124 (PCS)',4],
+['13401419','ADAPTOR SLEEVE H3134 (PC)',2],
+['13401000','ADJUSTING CONE LHS&RHS PN1507 CB15T (SET)',1],
+['13500967','AIR FILTER ELEMENT SP116730 LIUGONG (PC)',4],
+['13401081','AIR FILTER PN 17801-JAB60 HINO (PC)',1],
+['13401080','AIR FILTER PN 17801-JAB70 HINO (PC)',1],
+['13300456','AKI N70 (PCS)',0],
+['13401505','ALKALINITY TEST A01S (1000ML) (BTL)',0],
+['13200569','ALUMINIUM SULFATE (KG)',500],
+['13800175','AMPER METER 9E 200/5A (UN)',4],
+['13800187','AMPER MTR 9E 100/5A (PCS)',5],
+['13800188','AMPER MTR 9E 50/5A (PCS)',2],
+['13800189','AMPER MTR 9E 60/5A (PCS)',3],
+['13401452','ARMENIAN AA 101 PK COAGULANT (KG)',20],
+['13401457','ARMENIAN AA 1021 PK POLYMER (KG)',100],
+['13401454','ARMENIAN AA 302 BK SLUDGE DISPERSAN (KG)',195],
+['13401456','ARMENIAN AA 401 BK SULFITE (KG)',0],
+['13401455','ARMENIAN AA 4021 BK PHOSPHATE (KG)',125],
+['13401453','ARMENIAN AA3031 BK ALKALINITY BOOST (KG)',750],
+['13401554','ARMENIAN ACHEMIST AA CR-100 (PCS)',600],
+['13401552','ARMENIAN INDICATOR H01B 500ML (ML)',2],
+['13401551','ARMENIAN INDICATOR H021 100 GR (GR)',2],
+['13401550','ARMENIAN INDICATOR H03V 500ML (ML)',2],
+['13400459','AUTO BREAK RW800 KAG 800AMP (SET)',1],
+['13300404','AUTO BREAKER SA100 3E 1000A (UNIT)',1],
+['13401521','AVR MX322 STAMFORD (PC)',1],
+['13400220','B HOURSING SNV 150-F-L (PCS)',6],
+['13400589','BALL VALVE 1" (PCS)',6],
+['13400590','BALL VALVE 1.5" (PCS)',3],
+['13400594','BALL VALVE 1/2" (PCS)',3],
+['13401467','BALL VALVE 1/2"PVC (PC)',3],
+['13401344','BALL VALVE 2"PVC (PC)',11],
+['13400203','BALL VALVE 3" (PCS)',2],
+['13400737','BALL VALVE 3/4" (PCS)',6],
+['13400883','BALL VALVE 4" PN16 DN100 (PCS)',2],
+['13400894','BALL VALVE 6" DN50 JIS 10K (PCS)',2]
+];
+function seedItems(){
+  return SEED.map(function(r, i){ return { id:'seed'+i, kode:r[0], nama:r[1], stokAwal:r[2], masuk:0, keluar:0 }; });
+}
+function normalizeInvoice(inv){
+  if(!inv || !Array.isArray(inv.items)) return null;
+  return { id: String(inv.id||uid()), ts: inv.ts||'', tanggal: String(inv.tanggal||''), tanggalISO: String(inv.tanggalISO||''), supplier: String(inv.supplier||''), items: inv.items.filter(function(x){ return x && x.nama; }).map(function(x){ return { kode:String(x.kode||''), nama:String(x.nama||''), jumlah:Number(x.jumlah)||0, sisaSetelah:(x.sisaSetelah==null?null:Number(x.sisaSetelah)) }; }) };
+}
+function normalizeKeluarInvoice(inv){
+  if(!inv || !Array.isArray(inv.items)) return null;
+  return { id: String(inv.id||uid()), ts: inv.ts||'', tanggal: String(inv.tanggal||''), tanggalISO: String(inv.tanggalISO||''), divisi: String(inv.divisi||''), penerima: String(inv.penerima||''), keterangan: String(inv.keterangan||''), items: inv.items.filter(function(x){ return x && x.nama; }).map(function(x){ return { kode:String(x.kode||''), nama:String(x.nama||''), jumlah:Number(x.jumlah)||0, sisaSetelah:(x.sisaSetelah==null?null:Number(x.sisaSetelah)) }; }) };
+}
+/* Keluar lama (satu-satu, sebelum faktur): kelompokkan catatan lama menjadi faktur per tanggal+divisi+penerima+keterangan */
+function migrateKeluarLogToInvoices(){
+  if(keluarInvoices.length > 0 || keluarLog.length === 0) return;
+  var groups = {}; var order = [];
+  keluarLog.forEach(function(x){
+    var iso = x.ts ? String(x.ts).slice(0,10) : '';
+    var key = iso + '|' + (x.divisi||'') + '|' + (x.penerima||'') + '|' + (x.keterangan||'');
+    if(!groups[key]){ groups[key] = { id: uid(), ts: x.ts||'', tanggalISO: iso, tanggal: iso ? '' : (x.tanggal||''), divisi: x.divisi||'', penerima: x.penerima||'', keterangan: x.keterangan||'', items: [] }; order.push(key); }
+    var g = groups[key];
+    var found = null;
+    for(var i=0;i<g.items.length;i++){ if(g.items[i].kode===x.kode){ found = g.items[i]; break; } }
+    if(found){ found.jumlah += Number(x.jumlah)||0; found.sisaSetelah = x.sisaSetelah; }
+    else g.items.push({ kode: x.kode, nama: x.nama, jumlah: Number(x.jumlah)||0, sisaSetelah: x.sisaSetelah });
+  });
+  keluarInvoices = order.map(function(k){ var g = groups[k]; if(g.tanggalISO && !g.tanggal) g.tanggal = formatTanggalISO(g.tanggalISO); return g; });
+}
+function syncKeluarLog(){
+  /* keluarLog dipertahankan sebagai bentuk datar dari faktur keluar — untuk export & kompatibilitas backup lama */
+  var flat = [];
+  keluarInvoices.forEach(function(inv){
+    inv.items.forEach(function(x){
+      flat.push({ id: uid(), ts: inv.ts||'', tanggal: inv.tanggal||'', kode: x.kode, nama: x.nama, jumlah: x.jumlah, divisi: inv.divisi||'', penerima: inv.penerima||'', keterangan: inv.keterangan||'', sisaSetelah: x.sisaSetelah });
+    });
+  });
+  keluarLog = flat;
+}
+function load(){
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+  if(raw === null || raw === undefined){
+    /* Buka pertama kali: langsung isi data awal 46 barang */
+    items = seedItems(); keluarLog = []; masukInvoices = []; keluarInvoices = []; save(); return;
+  }
+  try{
+    var parsed = JSON.parse(raw);
+    if(Array.isArray(parsed)){ items = parsed; keluarLog = []; masukInvoices = []; keluarInvoices = []; }
+    else if(parsed && Array.isArray(parsed.items)){ items = parsed.items; keluarLog = Array.isArray(parsed.keluarLog) ? parsed.keluarLog : []; masukInvoices = Array.isArray(parsed.masukInvoices) ? parsed.masukInvoices.map(normalizeInvoice).filter(Boolean) : []; keluarInvoices = Array.isArray(parsed.keluarInvoices) ? parsed.keluarInvoices.map(normalizeKeluarInvoice).filter(Boolean) : []; }
+    else { items = []; keluarLog = []; masukInvoices = []; keluarInvoices = []; }
+  }catch(e){ items = []; keluarLog = []; masukInvoices = []; keluarInvoices = []; }
+  items = items.filter(function(it){ return it && it.kode != null && it.nama != null; }).map(normalize);
+  keluarLog = (keluarLog || []).filter(function(x){ return x && x.nama; }).map(function(x){
+    return { id: String(x.id||uid()), ts: x.ts||'', tanggal: String(x.tanggal||''), kode: String(x.kode||''), nama: String(x.nama||''), jumlah: Number(x.jumlah)||0, divisi: String(x.divisi||''), penerima: String(x.penerima||''), keterangan: String(x.keterangan||''), sisaSetelah: (x.sisaSetelah==null? null : Number(x.sisaSetelah)) };
+  });
+  migrateKeluarLogToInvoices();
+  if(keluarInvoices.length > 0) syncKeluarLog();
+}
+function normalize(it){
+  var safeId = (typeof it.id === 'string' && /^[a-zA-Z0-9_-]{1,40}$/.test(it.id)) ? it.id : uid();
+  return { id: safeId, kode: String(it.kode), nama: String(it.nama),
+    stokAwal: Number(it.stokAwal)||0, masuk: Number(it.masuk)||0, keluar: Number(it.keluar)||0 };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify({ seeded:true, items:items, keluarLog:keluarLog, masukInvoices:masukInvoices, keluarInvoices:keluarInvoices })); }
+function resetToSeed(){
+  askConfirm('Reset ke data awal? Daftar akan diganti lagi dengan 46 barang dari Daftar Persediaan Oktober 2026 (semua Masuk/Keluar kembali 0), Riwayat Faktur Masuk dan Riwayat Faktur Keluar / Serah Terima akan dikosongkan. Perubahan yang sudah kamu buat akan hilang — backup dulu kalau perlu.', function(){
+    items = seedItems(); keluarLog = []; masukInvoices = []; keluarInvoices = []; fakturDraft = []; keluarDraft = []; editingMasukId = null; editingKeluarId = null; selectedId = { masuk:null, keluar:null, master:null }; editingMasterId = null; save(); refreshAll(); toast('Data dikembalikan ke 46 barang awal');
+  });
+}
+function clearAllData(){
+  askConfirm('Hapus SEMUA data barang, Riwayat Faktur Masuk, dan Riwayat Faktur Keluar / Serah Terima di HP ini? Tabel akan kosong dan kamu isi dari nol. Tindakan ini tidak bisa dibatalkan — backup dulu kalau perlu.', function(){
+    items = []; keluarLog = []; masukInvoices = []; keluarInvoices = []; fakturDraft = []; keluarDraft = []; editingMasukId = null; editingKeluarId = null; selectedId = { masuk:null, keluar:null, master:null }; editingMasterId = null; save(); refreshAll(); toast('Semua data dihapus');
+  });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function sisa(it){ return (Number(it.stokAwal)||0) + (Number(it.masuk)||0) - (Number(it.keluar)||0); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ return Number(n).toLocaleString('id-ID'); }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(function(){ t.style.display='none'; }, 2600); }
+function findItem(id){ return items.find(function(x){ return x.id === id; }); }
+
+/* ---------- Pencocokan pencarian ----------
+   Toleran terhadap cara mengetik di HP:
+   - tidak peduli huruf besar/kecil
+   - kode bertitik seperti di nota (13.500.967) tetap ketemu dengan kode tersimpan (13500967),
+     karena titik/spasi/tanda hubung dibuang dari kedua sisi sebelum dibandingkan
+   - beberapa kata sekaligus: SEMUA kata harus cocok (di Kode atau di Nama) */
+function normText(s){ return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function itemMatches(it, rawQuery){
+  var q = String(rawQuery || '').toLowerCase().trim();
+  if(!q) return true;
+  var kode = String(it.kode || '').toLowerCase();
+  var nama = String(it.nama || '').toLowerCase();
+  if(kode.indexOf(q) !== -1 || nama.indexOf(q) !== -1) return true;
+  var nq = normText(q);
+  if(nq && (normText(kode).indexOf(nq) !== -1 || normText(nama).indexOf(nq) !== -1)) return true;
+  var hay = kode + ' ' + nama;
+  var nhay = normText(kode) + ' ' + normText(nama);
+  var tokens = q.split(/\s+/);
+  for(var i = 0; i < tokens.length; i++){
+    var t = tokens[i];
+    if(!t) continue;
+    if(hay.indexOf(t) === -1 && nhay.indexOf(normText(t)) === -1) return false;
+  }
+  return true;
+}
+
+/* ---------- Konfirmasi in-page (tanpa dialog browser) ---------- */
+function askConfirm(text, fn){
+  pendingAction = fn;
+  document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmBar').classList.add('show');
+  document.getElementById('confirmBar').scrollIntoView({behavior:'smooth', block:'center'});
+}
+document.getElementById('confirmYes').addEventListener('click', function(){
+  document.getElementById('confirmBar').classList.remove('show');
+  if(pendingAction){ var f = pendingAction; pendingAction = null; f(); }
+});
+document.getElementById('confirmNo').addEventListener('click', function(){
+  pendingAction = null;
+  document.getElementById('confirmBar').classList.remove('show');
+});
+
+/* ---------- Menu / Tab ---------- */
+function switchView(name){
+  if(name !== 'stok' && name !== 'masuk' && name !== 'keluar' && name !== 'master') name = 'stok';
+  currentView = name;
+  // 1) Ganti tampilan dulu — ini yang paling penting, jangan sampai gagal karena render di bawahnya
+  try{
+    document.getElementById('viewStok').classList.toggle('show', name === 'stok');
+    document.getElementById('viewMasuk').classList.toggle('show', name === 'masuk');
+    document.getElementById('viewKeluar').classList.toggle('show', name === 'keluar');
+    document.getElementById('viewMaster').classList.toggle('show', name === 'master');
+    document.getElementById('tabStok').className = 'tab-btn' + (name === 'stok' ? ' active' : '');
+    document.getElementById('tabMasuk').className = 'tab-btn' + (name === 'masuk' ? ' active' : '');
+    document.getElementById('tabKeluar').className = 'tab-btn' + (name === 'keluar' ? ' active-gold' : '');
+    document.getElementById('tabMaster').className = 'tab-btn' + (name === 'master' ? ' active' : '');
+    document.getElementById('tabStok').setAttribute('aria-pressed', name === 'stok' ? 'true' : 'false');
+    document.getElementById('tabMasuk').setAttribute('aria-pressed', name === 'masuk' ? 'true' : 'false');
+    document.getElementById('tabKeluar').setAttribute('aria-pressed', name === 'keluar' ? 'true' : 'false');
+    document.getElementById('tabMaster').setAttribute('aria-pressed', name === 'master' ? 'true' : 'false');
+  }catch(e){}
+  // 2) Render isi menu yang dibuka — dibungkus try/catch supaya error render tidak membatalkan perpindahan menu
+  try{
+    if(name === 'masuk'){ renderPicker('masuk'); updateSelectedBox('masuk'); renderFakturDraft(); renderMasukHistory(); initMasukTanggal(); }
+    if(name === 'keluar'){ renderPicker('keluar'); updateSelectedBox('keluar'); renderKeluarDraft(); renderKeluarHistory(); initKeluarTanggal(); }
+    if(name === 'master'){ renderMasterPicker(); updateMasterSelectedBox(); }
+    if(name === 'stok'){ renderTable(); }
+  }catch(e){}
+  try{ window.scrollTo(0, 0); }catch(e){}
+  return false;
+}
+/* Ikat tab dengan addEventListener (click + touchend) — cara ini tetap jalan di Chrome Android
+   dan di dalam iframe, tidak hanya mengandalkan onclick inline. */
+function bindTabs(){
+  var map = [['tabStok','stok'],['tabMasuk','masuk'],['tabKeluar','keluar'],['tabMaster','master']];
+  map.forEach(function(pair){
+    var el = document.getElementById(pair[0]);
+    if(!el || el._tabBound) return;
+    el._tabBound = true;
+    var view = pair[1];
+    el.addEventListener('click', function(ev){ ev.preventDefault(); switchView(view); }, false);
+    el.addEventListener('touchend', function(ev){ ev.preventDefault(); switchView(view); }, { passive:false });
+  });
+}
+/* ---------- Pemilih barang untuk menu Masuk / Keluar ---------- */
+function pickerEls(tipe){
+  return {
+    search: document.getElementById(tipe + 'Search'),
+    list: document.getElementById(tipe + 'List'),
+    box: document.getElementById(tipe + 'Selected'),
+    kode: document.getElementById(tipe + 'SelKode'),
+    nama: document.getElementById(tipe + 'SelNama'),
+    sisaEl: document.getElementById(tipe + 'SelSisa'),
+    jumlah: document.getElementById(tipe + 'Jumlah'),
+    divisi: document.getElementById(tipe + 'Divisi'),
+    penerima: document.getElementById(tipe + 'Penerima'),
+    keterangan: document.getElementById(tipe + 'Keterangan'),
+    err: document.getElementById(tipe + 'Error'),
+    ok: document.getElementById(tipe + 'Ok')
+  };
+}
+function formatTanggal(ts){
+  try{ var d = new Date(ts); return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) + ' • ' + d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return String(ts||''); }
+}
+function formatTanggalISO(iso){
+  if(!iso) return '';
+  var parts = String(iso).split('-'); if(parts.length!==3) return String(iso);
+  try{ var d = new Date(parts[0]+'-'+parts[1]+'-'+parts[2]+'T00:00:00'); return d.toLocaleDateString('id-ID',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return String(iso); }
+}
+function initMasukTanggal(){
+  var el = document.getElementById('masukTanggal');
+  if(el && !el.value){ el.value = todayStr(); }
+  var info = document.getElementById('fakturDraftInfo');
+  if(info && el) info.textContent = el.value ? '— ' + formatTanggalISO(el.value) : '';
+}
+function findMasukInvoice(id){ return masukInvoices.find(function(x){ return x.id === id; }); }
+function findKeluarInvoice(id){ return keluarInvoices.find(function(x){ return x.id === id; }); }
+function findItemByKode(kode){ return items.find(function(x){ return x.kode === kode; }); }
+function renderFakturDraft(){
+  var listEl = document.getElementById('fakturDraftList');
+  var totEl = document.getElementById('fakturDraftTotal');
+  if(!listEl) return;
+  initMasukTanggal();
+  var banner = document.getElementById('masukEditBanner');
+  var saveBtn = document.getElementById('btnSimpanFaktur');
+  var cancelBtn = document.getElementById('btnBatalEditMasuk');
+  var editingInv = editingMasukId ? findMasukInvoice(editingMasukId) : null;
+  if(banner){ if(editingInv){ banner.textContent = '✏️ SEDANG MENGEDIT faktur masuk ' + (editingInv.tanggal || formatTanggalISO(editingInv.tanggalISO)) + (editingInv.supplier ? ' — ' + editingInv.supplier : '') + '. Tambahkan barang lalu ketuk Simpan Perubahan — barang masuk ke faktur yang sama, bukan faktur baru.'; banner.classList.add('show'); } else { banner.textContent = ''; banner.classList.remove('show'); } }
+  if(saveBtn) saveBtn.textContent = editingInv ? '💾 Simpan Perubahan Faktur Masuk' : '💾 Simpan Faktur — Tambahkan Semua ke Stok';
+  if(cancelBtn) cancelBtn.style.display = editingInv ? 'block' : 'none';
+  if(fakturDraft.length===0){
+    listEl.innerHTML = '<div class="pick-empty" style="border:1px dashed var(--border);border-radius:10px">Belum ada barang di faktur ini.<br>Cari barang di atas, isi jumlahnya, lalu ketuk “➕ Tambah ke Faktur Ini”. Tambahkan sebanyak jenis barang yang ada di faktur kertasmu.</div>';
+    if(totEl) totEl.textContent = '';
+    return;
+  }
+  var html = ''; var total = 0;
+  fakturDraft.forEach(function(row, idx){
+    total += Number(row.jumlah)||0;
+    html += '<div class="faktur-item"><div class="fi-main"><div class="fi-nama">' + esc(row.nama) + '</div><div class="fi-kode">Kode: ' + esc(row.kode) + '</div></div><div class="fi-jml">+' + fmt(row.jumlah) + '</div><button type="button" class="btn btn-red btn-sm fi-hapus" data-faktur-remove="' + idx + '">✕ Hapus</button></div>';
+  });
+  listEl.innerHTML = html;
+  if(totEl) totEl.textContent = fakturDraft.length + ' jenis barang • Total jumlah: ' + fmt(total) + (editingMasukId ? ' — perubahan stok dihitung dari selisih dengan isi faktur sebelumnya saat disimpan.' : ' — stok belum berubah sampai faktur disimpan.');
+}
+function showFakturError(msg){ var e=document.getElementById('fakturError'); var o=document.getElementById('fakturOk'); if(o) o.classList.remove('show'); if(e){ e.textContent=msg; e.classList.add('show'); } }
+function showFakturOk(msg){ var e=document.getElementById('fakturError'); var o=document.getElementById('fakturOk'); if(e) e.classList.remove('show'); if(o){ o.textContent=msg; o.classList.add('show'); } }
+function addToFaktur(){
+  var els = pickerEls('masuk');
+  var it = selectedId.masuk ? findItem(selectedId.masuk) : null;
+  if(!it){ showTxError('masuk', 'Pilih dulu barangnya: ketik Kode atau Nama di kolom cari, lalu ketuk barang yang benar.'); return; }
+  var tglEl = document.getElementById('masukTanggal');
+  if(!tglEl || !tglEl.value){ showTxError('masuk', 'Isi dulu Tanggal Faktur di bagian atas.'); if(tglEl) tglEl.focus(); return; }
+  var jml = Number(els.jumlah.value);
+  if(els.jumlah.value === '' || isNaN(jml) || jml <= 0){ showTxError('masuk', 'Isi jumlah yang benar (harus lebih dari 0).'); return; }
+  var existing = null;
+  for(var i=0;i<fakturDraft.length;i++){ if(fakturDraft[i].itemId===it.id){ existing = fakturDraft[i]; break; } }
+  if(existing){ existing.jumlah = (Number(existing.jumlah)||0) + jml; showTxOk('masuk', '✅ ' + it.nama + ' sudah ada di faktur — jumlahnya digabung jadi +' + fmt(existing.jumlah) + '. Tambah barang lain atau simpan faktur di bawah.'); }
+  else { fakturDraft.push({ itemId: it.id, kode: it.kode, nama: it.nama, jumlah: jml }); showTxOk('masuk', '✅ ' + fmt(jml) + ' × ' + it.nama + ' ditambahkan ke faktur. Sekarang cari barang berikutnya, atau simpan faktur di bawah.'); }
+  els.jumlah.value = '';
+  var se = document.getElementById('masukSearch'); if(se) se.value = '';
+  selectedId.masuk = null; updateSelectedBox('masuk'); renderPicker('masuk'); renderFakturDraft();
+  var box = document.getElementById('fakturDraftBox'); if(box) box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function editMasukInvoice(id){
+  var inv = findMasukInvoice(id);
+  if(!inv) return;
+  editingMasukId = id;
+  var tglEl = document.getElementById('masukTanggal'); if(tglEl) tglEl.value = inv.tanggalISO || '';
+  var supEl = document.getElementById('masukSupplier'); if(supEl) supEl.value = inv.supplier || '';
+  fakturDraft = inv.items.map(function(x){
+    var it = findItemByKode(x.kode);
+    return { itemId: it ? it.id : ('kode:' + x.kode), kode: x.kode, nama: x.nama, jumlah: Number(x.jumlah)||0 };
+  });
+  selectedId.masuk = null; updateSelectedBox('masuk');
+  renderFakturDraft();
+  toast('Faktur masuk ' + (inv.tanggal || '') + ' dibuka untuk diedit');
+  var top = document.getElementById('viewMasuk'); if(top) top.scrollIntoView({behavior:'smooth', block:'start'});
+  var se = document.getElementById('masukSearch'); if(se){ se.value=''; renderPicker('masuk'); se.focus(); }
+}
+function cancelEditMasuk(){
+  editingMasukId = null; fakturDraft = [];
+  var supEl = document.getElementById('masukSupplier'); if(supEl) supEl.value = '';
+  var tglEl = document.getElementById('masukTanggal'); if(tglEl) tglEl.value = todayStr();
+  renderFakturDraft(); toast('Edit dibatalkan — kembali membuat faktur masuk baru');
+}
+function saveFaktur(){
+  var errEl = document.getElementById('fakturError'); if(errEl) errEl.classList.remove('show');
+  var tglEl = document.getElementById('masukTanggal');
+  var supplierEl = document.getElementById('masukSupplier');
+  if(!tglEl || !tglEl.value){ showFakturError('Tanggal Faktur wajib diisi dulu.'); if(tglEl) tglEl.focus(); return; }
+  if(fakturDraft.length===0){ showFakturError('Faktur masih kosong — tambahkan minimal 1 jenis barang dulu lewat tombol “➕ Tambah ke Faktur Ini”.'); return; }
+  var tanggalISO = tglEl.value;
+  var supplier = supplierEl ? (supplierEl.value||'').trim() : '';
+  var editingInv = editingMasukId ? findMasukInvoice(editingMasukId) : null;
+  if(editingInv){
+    /* Mode edit: stok disesuaikan dari SELISIH jumlah baru vs jumlah lama di faktur ini.
+       Barang baru di faktur = selisih penuh; barang yang dihapus dari daftar = jumlahnya ditarik kembali. */
+    var oldMap = {}; editingInv.items.forEach(function(x){ oldMap[x.kode] = (oldMap[x.kode]||0) + (Number(x.jumlah)||0); });
+    var newMap = {}; fakturDraft.forEach(function(r){ newMap[r.kode] = (newMap[r.kode]||0) + (Number(r.jumlah)||0); });
+    var kodes = {}; Object.keys(oldMap).forEach(function(k){ kodes[k]=1; }); Object.keys(newMap).forEach(function(k){ kodes[k]=1; });
+    // Validasi dulu: pengurangan masuk tidak boleh membuat sisa stok minus (barang sudah terlanjur keluar)
+    for(var k in kodes){
+      var itv = findItemByKode(k); if(!itv) continue;
+      var delta = (newMap[k]||0) - (oldMap[k]||0);
+      if(delta < 0 && sisa(itv) + delta < 0){ showFakturError('Tidak bisa mengurangi ' + itv.nama + ' sebanyak itu — sisa stok sekarang hanya ' + fmt(sisa(itv)) + ' (sebagian sudah keluar). Faktur tidak diubah.'); return; }
+    }
+    var savedItemsE = [];
+    fakturDraft.forEach(function(row){
+      var it = findItem(row.itemId) || findItemByKode(row.kode);
+      if(!it) return;
+      var delta2 = (Number(row.jumlah)||0) - (oldMap[row.kode]||0);
+      it.masuk = (Number(it.masuk)||0) + delta2;
+      savedItemsE.push({ kode: it.kode, nama: it.nama, jumlah: Number(row.jumlah)||0, sisaSetelah: sisa(it) });
+    });
+    // Barang yang dihapus dari daftar faktur: tarik kembali jumlah masuknya
+    Object.keys(oldMap).forEach(function(k2){
+      if(newMap[k2] == null){ var itd = findItemByKode(k2); if(itd) itd.masuk = (Number(itd.masuk)||0) - oldMap[k2]; }
+    });
+    if(savedItemsE.length===0){ showFakturError('Barang di faktur tidak ditemukan lagi di daftar stok. Faktur tidak diubah.'); return; }
+    editingInv.tanggalISO = tanggalISO; editingInv.tanggal = formatTanggalISO(tanggalISO); editingInv.supplier = supplier; editingInv.items = savedItemsE;
+    var cntE = savedItemsE.length; var totE = savedItemsE.reduce(function(s,x){ return s + x.jumlah; }, 0);
+    editingMasukId = null; fakturDraft = [];
+    save(); renderFakturDraft(); renderMasukHistory(); renderTable(); renderPicker('masuk');
+    showFakturOk('✅ Faktur masuk ' + formatTanggalISO(tanggalISO) + ' DIPERBARUI (faktur yang sama, bukan faktur baru): sekarang ' + cntE + ' jenis barang, total ' + fmt(totE) + '. Stok sudah disesuaikan.');
+    toast('Faktur masuk diperbarui — ' + cntE + ' jenis barang');
+    return;
+  }
+  var savedItems = []; var totalJml = 0;
+  // Terapkan semua baris sekaligus ke stok
+  fakturDraft.forEach(function(row){
+    var it = findItem(row.itemId);
+    if(!it) return;
+    it.masuk = (Number(it.masuk)||0) + (Number(row.jumlah)||0);
+    totalJml += Number(row.jumlah)||0;
+    savedItems.push({ kode: it.kode, nama: it.nama, jumlah: Number(row.jumlah)||0, sisaSetelah: sisa(it) });
+  });
+  if(savedItems.length===0){ showFakturError('Barang di faktur tidak ditemukan lagi di daftar stok. Faktur tidak disimpan.'); return; }
+  var now = new Date();
+  masukInvoices.push({ id: uid(), ts: now.toISOString(), tanggalISO: tanggalISO, tanggal: formatTanggalISO(tanggalISO), supplier: supplier, items: savedItems });
+  var count = fakturDraft.length;
+  fakturDraft = [];
+  save(); renderFakturDraft(); renderMasukHistory(); renderTable(); renderPicker('masuk');
+  showFakturOk('✅ Faktur ' + formatTanggalISO(tanggalISO) + ' tersimpan: ' + count + ' jenis barang, total ' + fmt(totalJml) + ' masuk ke stok.' + (supplier ? ' Dari: ' + supplier + '.' : '') + ' Lihat rinciannya di Riwayat Faktur Masuk di bawah.');
+  toast('Faktur tersimpan — ' + count + ' jenis barang masuk stok');
+  var hist = document.getElementById('masukHistoryList'); if(hist) hist.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function renderMasukHistory(){
+  var listEl = document.getElementById('masukHistoryList');
+  var sumEl = document.getElementById('masukHistorySummary');
+  if(!listEl) return;
+  var qEl = document.getElementById('masukHistorySearch');
+  var q = qEl ? (qEl.value||'').toLowerCase().trim() : '';
+  var nq = normText(q);
+  var filtered = masukInvoices.filter(function(inv){
+    if(!q) return true;
+    var hay = ((inv.tanggal||'') + ' ' + (inv.tanggalISO||'') + ' ' + (inv.supplier||'') + ' ' + inv.items.map(function(x){ return x.kode+' '+x.nama; }).join(' ')).toLowerCase();
+    if(hay.indexOf(q) !== -1) return true;
+    return !!nq && normText(hay).indexOf(nq) !== -1;
+  });
+  var sorted = filtered.slice().reverse();
+  if(sumEl) sumEl.textContent = masukInvoices.length===0 ? 'Belum ada faktur masuk tersimpan.' : ('Menampilkan ' + sorted.length + ' dari ' + masukInvoices.length + ' faktur');
+  if(sorted.length===0){
+    listEl.innerHTML = '<div class="empty" style="border:1px dashed var(--border);border-radius:12px">' + (masukInvoices.length===0 ? '<strong>Belum ada faktur masuk.</strong><br>Setelah kamu menyimpan faktur pertama, rinciannya akan muncul di sini per tanggal.' : 'Tidak ditemukan. Coba kata kunci lain.') + '</div>';
+    return;
+  }
+  var html = '';
+  sorted.slice(0,60).forEach(function(inv){
+    var total = inv.items.reduce(function(s,x){ return s + (Number(x.jumlah)||0); }, 0);
+    html += '<div class="invoice-card"><div class="inv-head"><div><div class="inv-date">📅 ' + esc(inv.tanggal || formatTanggalISO(inv.tanggalISO)) + '</div><div class="inv-meta">' + esc(inv.items.length) + ' jenis barang • Total ' + fmt(total) + (inv.supplier ? ' • Dari: ' + esc(inv.supplier) : '') + '</div></div><div class="h-jml" style="font-weight:900;font-size:18px">+' + fmt(total) + '</div></div><ul>';
+    inv.items.forEach(function(x){ html += '<li><strong>' + esc(x.nama) + '</strong> <span style="color:var(--muted)">(' + esc(x.kode) + ')</span> — <strong>+' + fmt(x.jumlah) + '</strong>' + (x.sisaSetelah!=null ? ' <span style="color:var(--muted)">• sisa jadi ' + fmt(x.sisaSetelah) + '</span>' : '') + '</li>'; });
+    html += '</ul><button type="button" class="btn btn-green btn-sm" style="width:100%;margin-top:10px" data-masuk-edit="' + esc(inv.id) + '">✏️ Edit / Tambah Barang ke Faktur Ini</button></div>';
+  });
+  if(sorted.length>60) html += '<p class="muted" style="text-align:center">Menampilkan 60 faktur terbaru. Export CSV untuk melihat semua.</p>';
+  listEl.innerHTML = html;
+}
+function exportMasukCSV(){
+  if(masukInvoices.length===0){ toast('Belum ada faktur masuk untuk di-export'); return; }
+  var rows = [['Tanggal Faktur','Supplier / No. Faktur','Kode Barang','Nama Barang','Jumlah Masuk','Sisa Setelah Masuk']];
+  masukInvoices.forEach(function(inv){ inv.items.forEach(function(x){ rows.push([inv.tanggalISO||inv.tanggal||'', inv.supplier||'', x.kode, x.nama, x.jumlah, x.sisaSetelah==null?'':x.sisaSetelah]); }); });
+  downloadFile('faktur-barang-masuk-'+todayStr()+'.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
+  toast('Faktur masuk CSV diunduh — ' + masukInvoices.length + ' faktur');
+}
+/* ---------- Faktur Keluar (per tanggal + per divisi) ---------- */
+function initKeluarTanggal(){
+  var el = document.getElementById('keluarTanggal');
+  if(el && !el.value){ el.value = todayStr(); }
+  var info = document.getElementById('fakturKeluarDraftInfo');
+  if(info && el) info.textContent = el.value ? '— ' + formatTanggalISO(el.value) : '';
+}
+function keluarOldQty(kode){
+  if(!editingKeluarId) return 0;
+  var inv = findKeluarInvoice(editingKeluarId);
+  if(!inv) return 0;
+  var q = 0; inv.items.forEach(function(x){ if(x.kode===kode) q += Number(x.jumlah)||0; });
+  return q;
+}
+function renderKeluarDraft(){
+  var listEl = document.getElementById('fakturKeluarDraftList');
+  var totEl = document.getElementById('fakturKeluarDraftTotal');
+  if(!listEl) return;
+  initKeluarTanggal();
+  var banner = document.getElementById('keluarEditBanner');
+  var saveBtn = document.getElementById('btnSimpanFakturKeluar');
+  var cancelBtn = document.getElementById('btnBatalEditKeluar');
+  var editingInv = editingKeluarId ? findKeluarInvoice(editingKeluarId) : null;
+  if(banner){ if(editingInv){ banner.textContent = '✏️ SEDANG MENGEDIT faktur keluar ' + (editingInv.tanggal || formatTanggalISO(editingInv.tanggalISO)) + ' — Divisi ' + (editingInv.divisi || '—') + '. Tambahkan barang lalu ketuk Simpan Perubahan — barang masuk ke faktur serah terima yang sama, bukan faktur baru.'; banner.classList.add('show'); } else { banner.textContent = ''; banner.classList.remove('show'); } }
+  if(saveBtn) saveBtn.textContent = editingInv ? '💾 Simpan Perubahan Faktur Keluar' : '💾 Simpan Faktur Keluar — Kurangi Semua dari Stok';
+  if(cancelBtn) cancelBtn.style.display = editingInv ? 'block' : 'none';
+  if(keluarDraft.length===0){
+    listEl.innerHTML = '<div class="pick-empty" style="border:1px dashed var(--border);border-radius:10px">Belum ada barang di faktur keluar ini.<br>Cari barang di atas, isi jumlahnya, lalu ketuk “➕ Tambah ke Faktur Keluar Ini”. Tambahkan semua barang untuk divisi ini dalam tanggal ini, seperti di kertas Bukti Pengeluaran Barang.</div>';
+    if(totEl) totEl.textContent = '';
+    return;
+  }
+  var html = ''; var total = 0;
+  keluarDraft.forEach(function(row, idx){
+    total += Number(row.jumlah)||0;
+    html += '<div class="faktur-item"><div class="fi-main"><div class="fi-nama">' + esc(row.nama) + '</div><div class="fi-kode">Kode: ' + esc(row.kode) + '</div></div><div class="fi-jml">−' + fmt(row.jumlah) + '</div><button type="button" class="btn btn-red btn-sm fi-hapus" data-keluar-remove="' + idx + '">✕ Hapus</button></div>';
+  });
+  listEl.innerHTML = html;
+  if(totEl) totEl.textContent = keluarDraft.length + ' jenis barang • Total jumlah: ' + fmt(total) + (editingKeluarId ? ' — perubahan stok dihitung dari selisih dengan isi faktur sebelumnya saat disimpan.' : ' — stok belum berubah sampai faktur disimpan.');
+}
+function showKeluarFakturError(msg){ var e=document.getElementById('fakturKeluarError'); var o=document.getElementById('fakturKeluarOk'); if(o) o.classList.remove('show'); if(e){ e.textContent=msg; e.classList.add('show'); } }
+function showKeluarFakturOk(msg){ var e=document.getElementById('fakturKeluarError'); var o=document.getElementById('fakturKeluarOk'); if(e) e.classList.remove('show'); if(o){ o.textContent=msg; o.classList.add('show'); } }
+function addToKeluarFaktur(){
+  var els = pickerEls('keluar');
+  var it = selectedId.keluar ? findItem(selectedId.keluar) : null;
+  if(!it){ showTxError('keluar', 'Pilih dulu barangnya: ketik Kode atau Nama di kolom cari, lalu ketuk barang yang benar.'); return; }
+  var tglEl = document.getElementById('keluarTanggal');
+  if(!tglEl || !tglEl.value){ showTxError('keluar', 'Isi dulu Tanggal Faktur Keluar di bagian atas.'); if(tglEl) tglEl.focus(); return; }
+  var divEl = document.getElementById('keluarDivisi');
+  var divisi = divEl ? (divEl.value||'').trim() : '';
+  if(!divisi){ showTxError('keluar', 'Divisi Penerima wajib diisi dulu — satu faktur ini untuk divisi mana?'); if(divEl) divEl.focus(); return; }
+  var jml = Number(els.jumlah.value);
+  if(els.jumlah.value === '' || isNaN(jml) || jml <= 0){ showTxError('keluar', 'Isi jumlah yang benar (harus lebih dari 0).'); return; }
+  var existing = null;
+  for(var i=0;i<keluarDraft.length;i++){ if(keluarDraft[i].itemId===it.id){ existing = keluarDraft[i]; break; } }
+  var draftTotalForItem = existing ? (Number(existing.jumlah)||0) + jml : jml;
+  /* Stok yang boleh keluar = sisa sekarang + jumlah barang ini yang SUDAH tercatat di faktur yang sedang diedit (itu akan dihitung ulang dari selisih) */
+  var boleh = sisa(it) + keluarOldQty(it.kode);
+  if(draftTotalForItem > boleh){
+    showTxError('keluar', 'Tidak bisa keluar sebanyak itu untuk ' + it.nama + ' — yang bisa keluar maksimal ' + fmt(boleh) + ' (sisa stok ' + fmt(sisa(it)) + (keluarOldQty(it.kode) ? ' + ' + fmt(keluarOldQty(it.kode)) + ' yang sudah ada di faktur ini' : '') + '). Kurangi jumlahnya.');
+    return;
+  }
+  if(existing){ existing.jumlah = draftTotalForItem; showTxOk('keluar', '✅ ' + it.nama + ' sudah ada di faktur ini — jumlahnya digabung jadi −' + fmt(existing.jumlah) + ' (tidak dibuat baris duplikat). Tambah barang lain atau simpan faktur di bawah.'); }
+  else { keluarDraft.push({ itemId: it.id, kode: it.kode, nama: it.nama, jumlah: jml }); showTxOk('keluar', '✅ ' + fmt(jml) + ' × ' + it.nama + ' ditambahkan ke faktur keluar Divisi ' + divisi + '. Cari barang berikutnya, atau simpan faktur di bawah.'); }
+  els.jumlah.value = '';
+  var se = document.getElementById('keluarSearch'); if(se) se.value = '';
+  selectedId.keluar = null; updateSelectedBox('keluar'); renderPicker('keluar'); renderKeluarDraft();
+  var box = document.getElementById('fakturKeluarDraftBox'); if(box) box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function editKeluarInvoice(id){
+  var inv = findKeluarInvoice(id);
+  if(!inv) return;
+  editingKeluarId = id;
+  var tglEl = document.getElementById('keluarTanggal'); if(tglEl) tglEl.value = inv.tanggalISO || '';
+  var dEl = document.getElementById('keluarDivisi'); if(dEl) dEl.value = inv.divisi || '';
+  var pEl = document.getElementById('keluarPenerima'); if(pEl) pEl.value = inv.penerima || '';
+  var kEl = document.getElementById('keluarKeterangan'); if(kEl) kEl.value = inv.keterangan || '';
+  keluarDraft = inv.items.map(function(x){
+    var it = findItemByKode(x.kode);
+    return { itemId: it ? it.id : ('kode:' + x.kode), kode: x.kode, nama: x.nama, jumlah: Number(x.jumlah)||0 };
+  });
+  selectedId.keluar = null; updateSelectedBox('keluar');
+  renderKeluarDraft();
+  toast('Faktur keluar ' + (inv.tanggal || '') + ' — Divisi ' + (inv.divisi || '') + ' dibuka untuk diedit');
+  var top = document.getElementById('viewKeluar'); if(top) top.scrollIntoView({behavior:'smooth', block:'start'});
+  var se = document.getElementById('keluarSearch'); if(se){ se.value=''; renderPicker('keluar'); se.focus(); }
+}
+function cancelEditKeluar(){
+  editingKeluarId = null; keluarDraft = [];
+  var pEl = document.getElementById('keluarPenerima'); if(pEl) pEl.value = '';
+  var kEl = document.getElementById('keluarKeterangan'); if(kEl) kEl.value = '';
+  var tglEl = document.getElementById('keluarTanggal'); if(tglEl) tglEl.value = todayStr();
+  renderKeluarDraft(); toast('Edit dibatalkan — kembali membuat faktur keluar baru');
+}
+function saveKeluarFaktur(){
+  var errEl = document.getElementById('fakturKeluarError'); if(errEl) errEl.classList.remove('show');
+  var tglEl = document.getElementById('keluarTanggal');
+  var divEl = document.getElementById('keluarDivisi');
+  var penEl = document.getElementById('keluarPenerima');
+  var ketEl = document.getElementById('keluarKeterangan');
+  if(!tglEl || !tglEl.value){ showKeluarFakturError('Tanggal Faktur Keluar wajib diisi dulu.'); if(tglEl) tglEl.focus(); return; }
+  var divisi = divEl ? (divEl.value||'').trim() : '';
+  if(!divisi){ showKeluarFakturError('Divisi Penerima wajib diisi — faktur serah terima ini untuk divisi mana?'); if(divEl) divEl.focus(); return; }
+  if(keluarDraft.length===0){ showKeluarFakturError('Faktur masih kosong — tambahkan minimal 1 jenis barang dulu lewat tombol “➕ Tambah ke Faktur Keluar Ini”.'); return; }
+  var tanggalISO = tglEl.value;
+  var penerima = penEl ? (penEl.value||'').trim() : '';
+  var keterangan = ketEl ? (ketEl.value||'').trim() : '';
+  var editingInv = editingKeluarId ? findKeluarInvoice(editingKeluarId) : null;
+  if(editingInv){
+    /* Mode edit: stok disesuaikan dari SELISIH. Kenaikan jumlah tidak boleh membuat sisa minus. */
+    var oldMap = {}; editingInv.items.forEach(function(x){ oldMap[x.kode] = (oldMap[x.kode]||0) + (Number(x.jumlah)||0); });
+    var newMap = {}; keluarDraft.forEach(function(r){ newMap[r.kode] = (newMap[r.kode]||0) + (Number(r.jumlah)||0); });
+    var kodes = {}; Object.keys(oldMap).forEach(function(k){ kodes[k]=1; }); Object.keys(newMap).forEach(function(k){ kodes[k]=1; });
+    for(var k in kodes){
+      var itv = findItemByKode(k); if(!itv) continue;
+      var delta = (newMap[k]||0) - (oldMap[k]||0);
+      if(delta > 0 && delta > sisa(itv)){ showKeluarFakturError('Tidak bisa menambah keluar ' + itv.nama + ' sebanyak itu — sisa stok sekarang hanya ' + fmt(sisa(itv)) + ', stok tidak boleh minus. Faktur tidak diubah.'); return; }
+      if(sisa(itv) - delta < 0){ showKeluarFakturError('Perubahan untuk ' + itv.nama + ' membuat sisa stok minus. Faktur tidak diubah.'); return; }
+    }
+    var savedE = [];
+    keluarDraft.forEach(function(row){
+      var it = findItem(row.itemId) || findItemByKode(row.kode);
+      if(!it) return;
+      var d2 = (Number(row.jumlah)||0) - (oldMap[row.kode]||0);
+      it.keluar = (Number(it.keluar)||0) + d2;
+      savedE.push({ kode: it.kode, nama: it.nama, jumlah: Number(row.jumlah)||0, sisaSetelah: sisa(it) });
+    });
+    Object.keys(oldMap).forEach(function(k2){
+      if(newMap[k2] == null){ var itd = findItemByKode(k2); if(itd) itd.keluar = (Number(itd.keluar)||0) - oldMap[k2]; }
+    });
+    if(savedE.length===0){ showKeluarFakturError('Barang di faktur tidak ditemukan lagi di daftar stok. Faktur tidak diubah.'); return; }
+    editingInv.tanggalISO = tanggalISO; editingInv.tanggal = formatTanggalISO(tanggalISO); editingInv.divisi = divisi; editingInv.penerima = penerima; editingInv.keterangan = keterangan; editingInv.items = savedE;
+    var cntE = savedE.length; var totE = savedE.reduce(function(s,x){ return s + x.jumlah; }, 0);
+    editingKeluarId = null; keluarDraft = [];
+    syncKeluarLog();
+    save(); renderKeluarDraft(); renderKeluarHistory(); renderTable(); renderPicker('keluar');
+    showKeluarFakturOk('✅ Faktur keluar ' + formatTanggalISO(tanggalISO) + ' — Divisi ' + divisi + ' DIPERBARUI (faktur serah terima yang sama, bukan faktur baru): sekarang ' + cntE + ' jenis barang, total keluar ' + fmt(totE) + '. Stok dan Riwayat Serah Terima sudah disesuaikan.');
+    toast('Faktur keluar diperbarui — Divisi ' + divisi);
+    return;
+  }
+  /* Faktur baru: cek stok untuk SEMUA baris dulu, baru terapkan sekaligus */
+  for(var i=0;i<keluarDraft.length;i++){
+    var rowC = keluarDraft[i];
+    var itc = findItem(rowC.itemId) || findItemByKode(rowC.kode);
+    if(!itc){ showKeluarFakturError('Barang ' + rowC.nama + ' tidak ditemukan lagi di daftar stok. Faktur tidak disimpan.'); return; }
+    if((Number(rowC.jumlah)||0) > sisa(itc)){ showKeluarFakturError('Tidak bisa keluar ' + fmt(rowC.jumlah) + ' × ' + itc.nama + ' — sisa stok hanya ' + fmt(sisa(itc)) + ', stok tidak boleh minus. Perbaiki jumlahnya di daftar faktur.'); return; }
+  }
+  var savedItems = []; var totalJml = 0;
+  keluarDraft.forEach(function(row){
+    var it = findItem(row.itemId) || findItemByKode(row.kode);
+    if(!it) return;
+    it.keluar = (Number(it.keluar)||0) + (Number(row.jumlah)||0);
+    totalJml += Number(row.jumlah)||0;
+    savedItems.push({ kode: it.kode, nama: it.nama, jumlah: Number(row.jumlah)||0, sisaSetelah: sisa(it) });
+  });
+  if(savedItems.length===0){ showKeluarFakturError('Barang di faktur tidak ditemukan lagi di daftar stok. Faktur tidak disimpan.'); return; }
+  var now = new Date();
+  keluarInvoices.push({ id: uid(), ts: now.toISOString(), tanggalISO: tanggalISO, tanggal: formatTanggalISO(tanggalISO), divisi: divisi, penerima: penerima, keterangan: keterangan, items: savedItems });
+  var count = keluarDraft.length;
+  keluarDraft = [];
+  if(penEl) penEl.value = '';
+  if(ketEl) ketEl.value = '';
+  /* Divisi sengaja dipertahankan — sering ada faktur berikutnya untuk divisi yang sama */
+  syncKeluarLog();
+  save(); renderKeluarDraft(); renderKeluarHistory(); renderTable(); renderPicker('keluar');
+  showKeluarFakturOk('✅ Serah terima tersimpan: Faktur ' + formatTanggalISO(tanggalISO) + ' → Divisi ' + divisi + (penerima ? ' (diterima: ' + penerima + ')' : '') + ' — ' + count + ' jenis barang, total keluar ' + fmt(totalJml) + '. Lihat rinciannya di Riwayat di bawah; faktur ini masih bisa diedit / ditambah barang lewat tombol Edit.');
+  toast('Faktur keluar tersimpan — Divisi ' + divisi + ', ' + count + ' jenis barang');
+  var hist = document.getElementById('keluarHistoryList'); if(hist) hist.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function renderKeluarHistory(){
+  var listEl = document.getElementById('keluarHistoryList');
+  var sumEl = document.getElementById('historySummary');
+  if(!listEl) return;
+  var qEl = document.getElementById('historySearch');
+  var q = qEl ? (qEl.value||'').toLowerCase().trim() : '';
+  var nq = normText(q);
+  var filtered = keluarInvoices.filter(function(inv){
+    if(!q) return true;
+    var hay = ((inv.tanggal||'') + ' ' + (inv.tanggalISO||'') + ' ' + (inv.divisi||'') + ' ' + (inv.penerima||'') + ' ' + (inv.keterangan||'') + ' ' + inv.items.map(function(x){ return x.kode+' '+x.nama; }).join(' ')).toLowerCase();
+    if(hay.indexOf(q) !== -1) return true;
+    return !!nq && normText(hay).indexOf(nq) !== -1;
+  });
+  var sorted = filtered.slice().reverse();
+  if(sumEl) sumEl.textContent = keluarInvoices.length===0 ? 'Belum ada faktur keluar tersimpan.' : ('Menampilkan ' + sorted.length + ' dari ' + keluarInvoices.length + ' faktur serah terima');
+  if(sorted.length===0){
+    listEl.innerHTML = '<div class="empty" style="border:1px dashed var(--border);border-radius:12px">' + (keluarInvoices.length===0 ? '<strong>Belum ada barang keluar tercatat.</strong><br>Setelah kamu menyimpan faktur keluar pertama (tanggal + divisi + barang), buktinya akan muncul di sini.' : 'Tidak ditemukan. Coba kata kunci lain.') + '</div>';
+    return;
+  }
+  var html = '';
+  sorted.slice(0,60).forEach(function(inv){
+    var total = inv.items.reduce(function(s,x){ return s + (Number(x.jumlah)||0); }, 0);
+    html += '<div class="invoice-card"><div class="inv-head"><div><div class="inv-date">📅 ' + esc(inv.tanggal || formatTanggalISO(inv.tanggalISO)) + '</div><div class="inv-meta">' + esc(inv.items.length) + ' jenis barang • Total keluar ' + fmt(total) + '</div></div><div class="h-jml" style="font-weight:900;font-size:18px">−' + fmt(total) + '</div></div>'
+      + '<div class="h-divisi" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;margin-bottom:6px"><span class="divisi-badge">🏢 ' + esc(inv.divisi || '—') + '</span>'
+      + (inv.penerima ? '<span>Diterima: <strong>' + esc(inv.penerima) + '</strong></span>' : '')
+      + '</div>'
+      + (inv.keterangan ? '<div class="h-meta" style="font-size:13px;color:var(--muted)">Keterangan: ' + esc(inv.keterangan) + '</div>' : '')
+      + '<ul>';
+    inv.items.forEach(function(x){ html += '<li><strong>' + esc(x.nama) + '</strong> <span style="color:var(--muted)">(' + esc(x.kode) + ')</span> — <strong>−' + fmt(x.jumlah) + '</strong>' + (x.sisaSetelah!=null ? ' <span style="color:var(--muted)">• sisa jadi ' + fmt(x.sisaSetelah) + '</span>' : '') + '</li>'; });
+    html += '</ul><button type="button" class="btn btn-gold btn-sm" style="width:100%;margin-top:10px" data-keluar-edit="' + esc(inv.id) + '">✏️ Edit / Tambah Barang ke Faktur Ini</button></div>';
+  });
+  if(sorted.length>60) html += '<p class="muted" style="text-align:center">Menampilkan 60 faktur terbaru. Export CSV untuk melihat semua.</p>';
+  listEl.innerHTML = html;
+}
+function exportKeluarCSV(){
+  syncKeluarLog();
+  if(keluarLog.length===0){ toast('Belum ada riwayat keluar untuk di-export'); return; }
+  var rows = [['Tanggal Faktur','Kode Barang','Nama Barang','Jumlah Keluar','Divisi Penerima','Nama Penerima','Keterangan / Digunakan Untuk','Sisa Setelah Keluar']];
+  keluarInvoices.forEach(function(inv){
+    inv.items.forEach(function(x){ rows.push([inv.tanggalISO||inv.tanggal||'', x.kode, x.nama, x.jumlah, inv.divisi||'', inv.penerima||'', inv.keterangan||'', x.sisaSetelah==null?'':x.sisaSetelah]); });
+  });
+  downloadFile('bukti-barang-keluar-'+todayStr()+'.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
+  toast('Bukti keluar CSV diunduh — ' + keluarInvoices.length + ' faktur, ' + keluarLog.length + ' baris barang');
+}
+function renderPicker(tipe){
+  var els = pickerEls(tipe);
+  var q = (els.search.value || '').toLowerCase().trim();
+  if(items.length === 0){
+    els.list.innerHTML = '<div class="pick-empty">Belum ada barang. Tambah dulu barangnya di menu ⚙️ Master Barang.</div>';
+    return;
+  }
+  if(!q){
+    els.list.innerHTML = '<div class="pick-empty">Ketik Kode atau Nama di kolom cari di atas — hasil yang cocok akan muncul di sini untuk dipilih. Total ada ' + fmt(items.length) + ' jenis barang.</div>';
+    return;
+  }
+  var matched = items.filter(function(it){ return itemMatches(it, q); });
+  if(matched.length === 0){
+    els.list.innerHTML = '<div class="pick-empty">Tidak ditemukan barang dengan kata “' + esc(q) + '”. Coba kata kunci lain.</div>';
+    return;
+  }
+  var shown = matched.slice(0, PICK_LIMIT);
+  var html = '';
+  if(matched.length > PICK_LIMIT){
+    html += '<div class="pick-note">Ditemukan ' + fmt(matched.length) + ' barang — menampilkan ' + PICK_LIMIT + ' pertama. Persempit kata kunci supaya lebih cepat ketemu.</div>';
+  } else {
+    html += '<div class="pick-note">Ditemukan ' + fmt(matched.length) + ' barang — ketuk salah satu untuk memilih:</div>';
+  }
+  shown.forEach(function(it){
+    var s = sisa(it);
+    html += '<button type="button" class="pick-item" style="touch-action:manipulation" data-pick="' + esc(it.id) + '">' 
+      + '<span class="pk">' + esc(it.kode) + '</span>'
+      + '<span class="pn">' + esc(it.nama) + '</span>'
+      + '<span class="ps' + (s <= 0 ? ' habis' : '') + '">Sisa ' + fmt(s) + '</span>'
+      + '</button>';
+  });
+  els.list.innerHTML = html;
+}
+function selectItem(tipe, id, silent){
+  var it = findItem(id);
+  if(!it) return;
+  selectedId[tipe] = id;
+  var els = pickerEls(tipe);
+  els.err.classList.remove('show'); els.ok.classList.remove('show');
+  if(!silent) els.jumlah.value = '';
+  updateSelectedBox(tipe);
+  els.box.scrollIntoView({ behavior:'smooth', block:'center' });
+  setTimeout(function(){ els.jumlah.focus(); }, 250);
+}
+function updateSelectedBox(tipe){
+  var els = pickerEls(tipe);
+  var it = selectedId[tipe] ? findItem(selectedId[tipe]) : null;
+  if(!it){ els.box.classList.remove('show'); return; }
+  els.kode.textContent = 'Kode: ' + it.kode;
+  els.nama.textContent = it.nama;
+  els.sisaEl.textContent = 'Sisa stok sekarang: ' + fmt(sisa(it)) + '  •  Stok Awal ' + fmt(it.stokAwal) + '  •  Masuk ' + fmt(it.masuk) + '  •  Keluar ' + fmt(it.keluar);
+  els.box.classList.add('show');
+}
+function showTxError(tipe, msg){
+  var els = pickerEls(tipe);
+  els.ok.classList.remove('show');
+  els.err.textContent = msg; els.err.classList.add('show');
+}
+function showTxOk(tipe, msg){
+  var els = pickerEls(tipe);
+  els.err.classList.remove('show');
+  els.ok.textContent = msg; els.ok.classList.add('show');
+}
+document.getElementById('masukForm').addEventListener('submit', function(e){ e.preventDefault(); addToFaktur(); });
+document.getElementById('keluarForm').addEventListener('submit', function(e){ e.preventDefault(); addToKeluarFaktur(); });
+
+/* ---------- Tambah barang (di menu Master Barang, terpisah dari Stok) ---------- */
+function showAddError(msg){ var e=document.getElementById('addError'); var o=document.getElementById('addOk'); if(o) o.classList.remove('show'); if(e){ e.textContent=msg; e.classList.add('show'); } }
+function showAddOk(msg){ var e=document.getElementById('addError'); var o=document.getElementById('addOk'); if(e) e.classList.remove('show'); if(o){ o.textContent=msg; o.classList.add('show'); } }
+document.getElementById('addForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var kode = document.getElementById('fKode').value.trim();
+  var nama = document.getElementById('fNama').value.trim();
+  var awal = Number(document.getElementById('fStokAwal').value || 0);
+  if(!kode || !nama){ showAddError('Kode dan Nama wajib diisi.'); toast('Kode dan Nama wajib diisi'); return; }
+  if(isNaN(awal) || awal < 0){ showAddError('Stok Awal harus angka 0 atau lebih.'); return; }
+  if(items.some(function(it){ return it.kode.toLowerCase() === kode.toLowerCase(); })){ showAddError('Kode "' + kode + '" sudah dipakai barang lain. Kalau maksudmu mengubah barang yang sudah ada itu, pakai form Edit di bawah — jangan tambah baru.'); toast('Kode "' + kode + '" sudah dipakai, gunakan kode lain'); return; }
+  items.push({ id: uid(), kode: kode, nama: nama, stokAwal: awal, masuk: 0, keluar: 0 });
+  save(); e.target.reset(); document.getElementById('fStokAwal').value = 0;
+  refreshAll(); showAddOk('✅ Barang baru tersimpan: ' + kode + ' — ' + nama + ' (Stok Awal ' + fmt(awal) + '). Lihat di menu 📦 Stok.');
+  toast('Barang "' + nama + '" ditambahkan');
+});
+
+/* ---------- Edit barang (di menu Master Barang) ----------
+   Alur anti-salah-klik: cari → ketuk barang untuk memilih → form terisi →
+   ubah → tombol Simpan Perubahan yang terpisah. Tidak ada tombol Hapus. */
+function renderMasterPicker(){
+  var searchEl = document.getElementById('masterSearch');
+  var listEl = document.getElementById('masterList');
+  if(!searchEl || !listEl) return;
+  var q = (searchEl.value || '').toLowerCase().trim();
+  if(items.length === 0){
+    listEl.innerHTML = '<div class="pick-empty">Belum ada barang. Tambah dulu barangnya lewat form Tambah Barang Baru di atas.</div>';
+    return;
+  }
+  if(!q){
+    listEl.innerHTML = '<div class="pick-empty">Ketik Kode atau Nama di kolom cari di atas — barang yang cocok akan muncul di sini untuk dipilih dan diedit. Total ada ' + fmt(items.length) + ' jenis barang.</div>';
+    return;
+  }
+  var matched = items.filter(function(it){ return itemMatches(it, q); });
+  if(matched.length === 0){
+    listEl.innerHTML = '<div class="pick-empty">Tidak ditemukan barang dengan kata “' + esc(q) + '”. Coba kata kunci lain.</div>';
+    return;
+  }
+  var shown = matched.slice(0, PICK_LIMIT);
+  var html = '';
+  if(matched.length > PICK_LIMIT){
+    html += '<div class="pick-note">Ditemukan ' + fmt(matched.length) + ' barang — menampilkan ' + PICK_LIMIT + ' pertama. Persempit kata kunci supaya lebih cepat ketemu.</div>';
+  } else {
+    html += '<div class="pick-note">Ditemukan ' + fmt(matched.length) + ' barang — ketuk salah satu untuk mengeditnya:</div>';
+  }
+  shown.forEach(function(it){
+    var s = sisa(it);
+    html += '<button type="button" class="pick-item" style="touch-action:manipulation" data-master-pick="' + esc(it.id) + '">'
+      + '<span class="pk">' + esc(it.kode) + '</span>'
+      + '<span class="pn">' + esc(it.nama) + '</span>'
+      + '<span class="ps' + (s <= 0 ? ' habis' : '') + '">Sisa ' + fmt(s) + '</span>'
+      + '</button>';
+  });
+  listEl.innerHTML = html;
+}
+function updateMasterSelectedBox(){
+  var box = document.getElementById('masterSelected');
+  if(!box) return;
+  var it = editingMasterId ? findItem(editingMasterId) : null;
+  if(!it){ box.classList.remove('show'); return; }
+  document.getElementById('masterSelKode').textContent = 'Kode: ' + it.kode;
+  document.getElementById('masterSelNama').textContent = it.nama;
+  document.getElementById('masterSelSisa').textContent = 'Sisa stok sekarang: ' + fmt(sisa(it)) + '  •  Stok Awal ' + fmt(it.stokAwal) + '  •  Masuk ' + fmt(it.masuk) + '  •  Keluar ' + fmt(it.keluar);
+  box.classList.add('show');
+}
+function selectMasterItem(id){
+  var it = findItem(id);
+  if(!it) return;
+  editingMasterId = id;
+  selectedId.master = id;
+  var errEl = document.getElementById('editError'); if(errEl) errEl.classList.remove('show');
+  var okEl = document.getElementById('editOk'); if(okEl) okEl.classList.remove('show');
+  document.getElementById('editKode').value = it.kode;
+  document.getElementById('editNama').value = it.nama;
+  document.getElementById('editStokAwal').value = it.stokAwal;
+  document.getElementById('masterEditBanner').textContent = '✏️ SEDANG MENGEDIT: ' + it.kode + ' — ' + it.nama + '. Ubah isian di bawah lalu ketuk Simpan Perubahan. Kalau salah pilih, ketuk Batal.';
+  document.getElementById('editInfo').textContent = 'Tercatat sampai sekarang — Masuk: ' + fmt(it.masuk) + ' • Keluar: ' + fmt(it.keluar) + ' • Sisa Stok sekarang: ' + fmt(sisa(it)) + '. Sisa akan ikut berubah kalau Stok Awal diubah (Sisa = Stok Awal + Masuk − Keluar), dan tidak boleh jadi minus.';
+  var form = document.getElementById('editForm');
+  form.style.display = 'block';
+  updateMasterSelectedBox();
+  form.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function cancelMasterEdit(){
+  editingMasterId = null;
+  selectedId.master = null;
+  var form = document.getElementById('editForm');
+  if(form) form.style.display = 'none';
+  var errEl = document.getElementById('editError'); if(errEl) errEl.classList.remove('show');
+  var okEl = document.getElementById('editOk'); if(okEl) okEl.classList.remove('show');
+  updateMasterSelectedBox();
+  toast('Edit dibatalkan — tidak ada perubahan yang disimpan');
+}
+function showEditError(msg){ var e=document.getElementById('editError'); var o=document.getElementById('editOk'); if(o) o.classList.remove('show'); if(e){ e.textContent=msg; e.classList.add('show'); } }
+function showEditOk(msg){ var e=document.getElementById('editError'); var o=document.getElementById('editOk'); if(e) e.classList.remove('show'); if(o){ o.textContent=msg; o.classList.add('show'); } }
+document.getElementById('editForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var it = editingMasterId ? findItem(editingMasterId) : null;
+  if(!it){ showEditError('Pilih dulu barangnya lewat kolom cari di atas.'); return; }
+  var kode = document.getElementById('editKode').value.trim();
+  var nama = document.getElementById('editNama').value.trim();
+  var awal = Number(document.getElementById('editStokAwal').value || 0);
+  if(!kode || !nama){ showEditError('Kode dan Nama wajib diisi.'); return; }
+  if(isNaN(awal) || awal < 0){ showEditError('Stok Awal harus angka 0 atau lebih.'); return; }
+  var dup = items.some(function(x){ return x.id !== it.id && x.kode.toLowerCase() === kode.toLowerCase(); });
+  if(dup){ showEditError('Kode "' + kode + '" sudah dipakai barang lain. Gunakan kode yang berbeda.'); return; }
+  var sisaBaru = awal + (Number(it.masuk)||0) - (Number(it.keluar)||0);
+  if(sisaBaru < 0){ showEditError('Stok Awal ' + fmt(awal) + ' membuat Sisa Stok jadi minus (' + fmt(sisaBaru) + '), karena barang ini sudah keluar ' + fmt(it.keluar) + ' dan baru masuk ' + fmt(it.masuk) + '. Naikkan Stok Awal-nya. Perubahan tidak disimpan.'); return; }
+  var oldKode = it.kode; var oldNama = it.nama;
+  it.kode = kode; it.nama = nama; it.stokAwal = awal;
+  /* Kode / Nama ikut diperbarui di riwayat faktur, supaya catatan lama tetap terhubung ke barang ini */
+  if(oldKode !== kode || oldNama !== nama){
+    masukInvoices.forEach(function(inv){ inv.items.forEach(function(x){ if(x.kode === oldKode){ x.kode = kode; x.nama = nama; } }); });
+    keluarInvoices.forEach(function(inv){ inv.items.forEach(function(x){ if(x.kode === oldKode){ x.kode = kode; x.nama = nama; } }); });
+    syncKeluarLog();
+  }
+  save();
+  editingMasterId = null; selectedId.master = null;
+  document.getElementById('editForm').style.display = 'none';
+  var se = document.getElementById('masterSearch'); if(se) se.value = '';
+  refreshAll();
+  showEditOk('✅ Perubahan tersimpan: ' + kode + ' — ' + nama + ' (Stok Awal ' + fmt(awal) + ', Sisa Stok ' + fmt(sisaBaru) + '). Cek hasilnya di menu 📦 Stok.');
+  toast('Barang diperbarui: ' + nama);
+});
+
+/* ---------- Tabel ----------
+   Menu Stok hanya untuk MELIHAT: tidak ada tombol Masuk / Keluar / Hapus per baris,
+   supaya master barang tidak bisa terhapus tidak sengaja dari tabel.
+   Pencatatan hanya lewat menu Barang Masuk dan Barang Keluar. */
+function renderTable(){
+  var q = (document.getElementById('searchInput').value || '');
+  var list = items.filter(function(it){ return itemMatches(it, q); });
+  var body = document.getElementById('tableBody');
+  document.getElementById('emptyState').style.display = items.length === 0 ? 'block' : 'none';
+  var totalSisa = items.reduce(function(s,it){ return s + sisa(it); }, 0);
+  document.getElementById('summaryText').textContent = items.length === 0 ? '' :
+    ('Menampilkan '+list.length+' dari '+items.length+' barang • Total sisa stok: '+fmt(totalSisa)+' unit');
+  if(list.length === 0 && items.length > 0){
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">Tidak ditemukan. Coba kata kunci lain.</td></tr>';
+    return;
+  }
+  var html = '';
+  list.forEach(function(it){
+    var s = sisa(it);
+    html += '<tr>'
+      + '<td class="kode">'+esc(it.kode)+'</td>'
+      + '<td class="nama">'+esc(it.nama)+'</td>'
+      + '<td class="num">'+fmt(it.stokAwal)+'</td>'
+      + '<td class="num">'+fmt(it.masuk)+'</td>'
+      + '<td class="num">'+fmt(it.keluar)+'</td>'
+      + '<td class="num sisa'+(s<=0?' habis':'')+'">'+fmt(s)+'</td>'
+      + '</tr>';
+  });
+  body.innerHTML = html;
+}
+function refreshAll(){
+  renderTable();
+  try{ renderMasterPicker(); updateMasterSelectedBox(); }catch(e){}
+  try{ renderPicker('masuk'); renderPicker('keluar'); }catch(e){}
+  try{ updateSelectedBox('masuk'); updateSelectedBox('keluar'); }catch(e){}
+  try{ renderKeluarHistory(); }catch(e){}
+  try{ initMasukTanggal(); renderFakturDraft(); renderMasukHistory(); }catch(e){}
+  try{ initKeluarTanggal(); renderKeluarDraft(); }catch(e){}
+}
+
+/* ---------- Export CSV (6 kolom persis seperti tabel) ---------- */
+function downloadFile(name, content, type){
+  var blob = new Blob([content], {type:type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+}
+function csvCell(v){ v = String(v==null?'':v); if(v.indexOf(',')!==-1 || v.indexOf('"')!==-1 || v.indexOf('\n')!==-1) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function exportCSV(){
+  var rows = [['Kode Barang','Nama Barang','Stok Awal','Barang Masuk','Barang Keluar','Sisa Stok']];
+  items.forEach(function(it){ rows.push([it.kode, it.nama, it.stokAwal, it.masuk, it.keluar, sisa(it)]); });
+  downloadFile('stok-gudang-pks-'+todayStr()+'.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
+  toast('File CSV diunduh');
+}
+
+/* ---------- Backup & Import JSON ---------- */
+function exportBackup(){
+  var payload = { app:'Gudang PKS', version:5, exportedAt:new Date().toISOString(), items: items, keluarLog: keluarLog, masukInvoices: masukInvoices, keluarInvoices: keluarInvoices };
+  downloadFile('backup-gudang-pks-'+todayStr()+'.json', JSON.stringify(payload, null, 2), 'application/json');
+  toast('Backup JSON diunduh — simpan baik-baik');
+}
+var importData = null;
+var importLog = null;
+var importMasuk = null;
+var importKeluarInv = null;
+function onImportPicked(ev){
+  var file = ev.target.files[0]; ev.target.value = '';
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(reader.result);
+      var arr = Array.isArray(parsed) ? parsed : parsed.items;
+      if(!Array.isArray(arr)) throw new Error('format');
+      importData = arr.map(normalize);
+      importLog = (parsed && Array.isArray(parsed.keluarLog)) ? parsed.keluarLog : [];
+      importMasuk = (parsed && Array.isArray(parsed.masukInvoices)) ? parsed.masukInvoices.map(normalizeInvoice).filter(Boolean) : [];
+      importKeluarInv = (parsed && Array.isArray(parsed.keluarInvoices)) ? parsed.keluarInvoices.map(normalizeKeluarInvoice).filter(Boolean) : null;
+    }catch(e){ toast('File backup tidak valid'); return; }
+    askConfirm('Import backup ini? '+importData.length+' barang dari file akan MENGGANTI semua data sekarang di HP (termasuk Riwayat Faktur Masuk dan Riwayat Faktur Keluar / Serah Terima).', function(){
+      items = importData; keluarLog = importLog || []; masukInvoices = importMasuk || []; fakturDraft = []; keluarDraft = []; editingMasukId = null; editingKeluarId = null;
+      if(importKeluarInv){ keluarInvoices = importKeluarInv; syncKeluarLog(); }
+      else { keluarInvoices = []; keluarLog = importLog || []; migrateKeluarLogToInvoices(); if(keluarInvoices.length > 0) syncKeluarLog(); }
+      importData = null; importLog = null; importMasuk = null; importKeluarInv = null; selectedId = { masuk:null, keluar:null, master:null }; editingMasterId = null;
+      save(); refreshAll(); toast('Backup berhasil dipulihkan');
+    });
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Ikat semua kontrol dengan addEventListener ----------
+   PENTING: tidak ada lagi handler inline (onclick/oninput/onchange) di halaman ini.
+   Di HP pengguna handler inline terbukti tidak jalan (itu sebabnya dulu tab tidak bisa
+   diklik dan pencarian tidak merespons) — semua kejadian sekarang diikat di sini. */
+function closestBtn(el, selector){
+  var n = el;
+  while(n && n !== document.body){
+    if(n.matches && n.matches(selector)) return n;
+    n = n.parentElement;
+  }
+  return null;
+}
+function bindClick(id, fn){
+  var el = document.getElementById(id);
+  if(el) el.addEventListener('click', fn, false);
+}
+function bindSearch(id, fn){
+  var el = document.getElementById(id);
+  if(!el) return;
+  /* 'input' = setiap ketikan; 'keyup' + 'search' = cadangan untuk keyboard Android
+     dan tombol ✕ bawaan kolom type=search (render bersifat idempotent, aman dipanggil dobel) */
+  el.addEventListener('input', fn, false);
+  el.addEventListener('keyup', fn, false);
+  el.addEventListener('search', fn, false);
+}
+function bindAllControls(){
+  bindTabs();
+  bindSearch('searchInput', renderTable);
+  bindSearch('masukSearch', function(){ renderPicker('masuk'); });
+  bindSearch('keluarSearch', function(){ renderPicker('keluar'); });
+  bindSearch('historySearch', renderKeluarHistory);
+  bindSearch('masukHistorySearch', renderMasukHistory);
+  bindSearch('masterSearch', renderMasterPicker);
+  bindClick('btnBatalEditMaster', cancelMasterEdit);
+  var masterListEl = document.getElementById('masterList');
+  if(masterListEl) masterListEl.addEventListener('click', function(ev){
+    var b = closestBtn(ev.target, 'button[data-master-pick]');
+    if(!b) return;
+    selectMasterItem(b.getAttribute('data-master-pick'));
+  }, false);
+  bindClick('btnExportCSV', exportCSV);
+  bindClick('btnBackup', exportBackup);
+  bindClick('btnExportMasuk', exportMasukCSV);
+  bindClick('btnExportMasuk1', exportMasukCSV);
+  bindClick('btnExportKeluar1', exportKeluarCSV);
+  bindClick('btnExportKeluar2', exportKeluarCSV);
+  bindClick('btnSimpanFaktur', saveFaktur);
+  bindClick('btnBatalFaktur', function(){
+    if(editingMasukId){ cancelEditMasuk(); return; }
+    if(fakturDraft.length===0){ toast('Daftar faktur sudah kosong'); return; }
+    askConfirm('Kosongkan daftar faktur ini? ' + fakturDraft.length + ' jenis barang yang belum disimpan akan dibuang dan stok tidak berubah.', function(){ fakturDraft = []; renderFakturDraft(); toast('Daftar faktur dikosongkan'); });
+  });
+  var tglEl = document.getElementById('masukTanggal');
+  if(tglEl) tglEl.addEventListener('change', function(){ var info=document.getElementById('fakturDraftInfo'); if(info) info.textContent = tglEl.value ? '— ' + formatTanggalISO(tglEl.value) : ''; }, false);
+  var draftList = document.getElementById('fakturDraftList');
+  if(draftList) draftList.addEventListener('click', function(ev){
+    var b = closestBtn(ev.target, 'button[data-faktur-remove]');
+    if(!b) return;
+    var idx = parseInt(b.getAttribute('data-faktur-remove'), 10);
+    if(isNaN(idx) || idx < 0 || idx >= fakturDraft.length) return;
+    var removed = fakturDraft.splice(idx, 1)[0];
+    renderFakturDraft();
+    toast('Dihapus dari faktur: ' + (removed ? removed.nama : ''));
+  }, false);
+  /* --- Faktur Keluar: simpan / kosongkan / batal edit / hapus baris / edit dari riwayat --- */
+  bindClick('btnSimpanFakturKeluar', saveKeluarFaktur);
+  bindClick('btnBatalEditKeluar', cancelEditKeluar);
+  bindClick('btnBatalEditMasuk', cancelEditMasuk);
+  bindClick('btnBatalFakturKeluar', function(){
+    if(editingKeluarId){ cancelEditKeluar(); return; }
+    if(keluarDraft.length===0){ toast('Daftar faktur keluar sudah kosong'); return; }
+    askConfirm('Kosongkan daftar faktur keluar ini? ' + keluarDraft.length + ' jenis barang yang belum disimpan akan dibuang dan stok tidak berubah.', function(){ keluarDraft = []; renderKeluarDraft(); toast('Daftar faktur keluar dikosongkan'); });
+  });
+  var tglK = document.getElementById('keluarTanggal');
+  if(tglK) tglK.addEventListener('change', function(){ var info=document.getElementById('fakturKeluarDraftInfo'); if(info) info.textContent = tglK.value ? '— ' + formatTanggalISO(tglK.value) : ''; }, false);
+  var draftKList = document.getElementById('fakturKeluarDraftList');
+  if(draftKList) draftKList.addEventListener('click', function(ev){
+    var b = closestBtn(ev.target, 'button[data-keluar-remove]');
+    if(!b) return;
+    var idx = parseInt(b.getAttribute('data-keluar-remove'), 10);
+    if(isNaN(idx) || idx < 0 || idx >= keluarDraft.length) return;
+    var removed = keluarDraft.splice(idx, 1)[0];
+    renderKeluarDraft();
+    toast('Dihapus dari faktur keluar: ' + (removed ? removed.nama : ''));
+  }, false);
+  var histK = document.getElementById('keluarHistoryList');
+  if(histK) histK.addEventListener('click', function(ev){
+    var b = closestBtn(ev.target, 'button[data-keluar-edit]');
+    if(!b) return;
+    if(keluarDraft.length > 0 && !editingKeluarId){ askConfirm('Daftar faktur keluar yang belum disimpan akan diganti dengan faktur yang mau diedit ini. Lanjutkan?', function(){ editKeluarInvoice(b.getAttribute('data-keluar-edit')); }); return; }
+    editKeluarInvoice(b.getAttribute('data-keluar-edit'));
+  }, false);
+  var histM = document.getElementById('masukHistoryList');
+  if(histM) histM.addEventListener('click', function(ev){
+    var b = closestBtn(ev.target, 'button[data-masuk-edit]');
+    if(!b) return;
+    if(fakturDraft.length > 0 && !editingMasukId){ askConfirm('Daftar faktur masuk yang belum disimpan akan diganti dengan faktur yang mau diedit ini. Lanjutkan?', function(){ editMasukInvoice(b.getAttribute('data-masuk-edit')); }); return; }
+    editMasukInvoice(b.getAttribute('data-masuk-edit'));
+  }, false);
+  bindClick('btnReset', resetToSeed);
+  bindClick('btnClear', clearAllData);
+  var imp = document.getElementById('importFile');
+  if(imp) imp.addEventListener('change', onImportPicked, false);
+  /* Hasil pencarian di menu Masuk / Keluar: delegasi klik di wadah daftar */
+  ['masuk','keluar'].forEach(function(tipe){
+    var list = document.getElementById(tipe + 'List');
+    if(!list) return;
+    list.addEventListener('click', function(ev){
+      var b = closestBtn(ev.target, 'button[data-pick]');
+      if(!b) return;
+      selectItem(tipe, b.getAttribute('data-pick'), false);
+    }, false);
+  });
+}
+
+load();
+bindAllControls();
+refreshAll();
+</script>
+</body>
+</html>
