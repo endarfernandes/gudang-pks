@@ -13,10 +13,14 @@
   --bg:#eceae4; --surface:#fbfaf7; --surface2:#e3e0d8; --border:#cfccc2;
   --text:#1b1e23; --muted:#5d6066; --green:#b45309; --green2:#15803d; --gold:#f59e0b;
   --red:#b91c1c; --red-bg:#fef2f2; --green-bg:#f0fdf4; --radius:10px;
+  --kartu-bg:linear-gradient(135deg,#fde68a 0%,#fef3c7 48%,#fff7e0 100%);
+  --kartu-border:#f59e0b; --kartu-label:#92400e; --kartu-rak-none:#6d5c3d;
   --tabs-h:66px; --search-h:68px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#171a1f; --surface:#21252c; --surface2:#2a2f37; --border:#3a4048; --text:#e8e6e1; --muted:#9aa0a6; --green:#f59e0b; --green2:#4ade80; --red:#f87171; --red-bg:#2b1715; --green-bg:#12291e; }
+  :root{ --bg:#171a1f; --surface:#21252c; --surface2:#2a2f37; --border:#3a4048; --text:#e8e6e1; --muted:#9aa0a6; --green:#f59e0b; --green2:#4ade80; --red:#f87171; --red-bg:#2b1715; --green-bg:#12291e;
+    --kartu-bg:linear-gradient(135deg,#453211 0%,#33270f 55%,#29200f 100%);
+    --kartu-border:#b45309; --kartu-label:#fcd34d; --kartu-rak-none:#cdbb96; }
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
@@ -202,13 +206,14 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 /* ---------- Kartu Stock per barang ---------- */
 .stok-row{cursor:pointer}
 .stok-row:active td{background:var(--surface2)}
-.kartu-card{padding:18px 16px}
+.kartu-card{padding:18px 16px;background:var(--kartu-bg);border:1.5px solid var(--kartu-border)}
 .kartu-title{margin:0 0 14px;font-family:Archivo,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:.06em;text-align:center}
 .kartu-id{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
 .kartu-id .wide{grid-column:1/-1}
-.kartu-id dt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kartu-id dt{font-size:12px;font-weight:700;color:var(--kartu-label);text-transform:uppercase;letter-spacing:.04em}
 .kartu-id dd{margin:2px 0 0;font-size:16px;font-weight:800;line-height:1.35;overflow-wrap:break-word}
 .kartu-id dd .rak-line,.kartu-id dd .rak-none{font-size:14px}
+.kartu-id dd .rak-none{color:var(--kartu-rak-none)}
 .kartu-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:72dvh;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:10px}
 .kartu-table{min-width:660px}
 .kartu-table thead th{top:0;font-size:11px;letter-spacing:0;padding:10px 8px;white-space:nowrap}
