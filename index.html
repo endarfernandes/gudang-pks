@@ -162,10 +162,12 @@ details li{margin:6px 0;font-size:14px}
 .lokasi-row .lr-actions .btn{flex:1 1 130px}
 /* ---------- Stock Opname & Perlu Diorder ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chip{background:var(--surface2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--text);cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(245,158,11,.25)}
+.chip:active{opacity:.82}
 .chip.ok{color:var(--green2)}
 .chip.kurang{color:var(--red)}
 .chip.lebih{color:var(--green)}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#141414;font-weight:900}
 .opname-line{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px 14px;margin-bottom:10px}
 .opname-line.selisih{border:2px solid var(--gold)}
 .opname-line .ol-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -534,6 +536,9 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
         <select id="opnameFilter" aria-label="Filter baris opname" style="margin-top:8px">
           <option value="semua">Semua barang</option>
           <option value="belum">Belum dihitung saja</option>
+          <option value="cocok">Cocok saja</option>
+          <option value="kurang">Kurang saja</option>
+          <option value="lebih">Lebih saja</option>
           <option value="selisih">Yang selisih saja</option>
         </select>
       </div>
@@ -2756,11 +2761,26 @@ function renderOpnameDetail(){
 }
 function updateOpnameChips(op){
   var c = opnameCounts(op);
+  var filterEl = document.getElementById('opnameFilter');
+  var filter = filterEl ? (filterEl.value || 'semua') : 'semua';
+  function chip(value, cls, label, aria){
+    var active = filter===value;
+    return '<button type="button" class="chip'+(cls?' '+cls:'')+(active?' active':'')+'"'
+      + ' data-opname-chip="'+value+'" aria-pressed="'+(active?'true':'false')+'"'
+      + ' aria-label="'+aria+'">'+label+'</button>';
+  }
   document.getElementById('opnameChips').innerHTML =
-    '<span class="chip">Dihitung '+c.counted+' dari '+c.total+'</span>'
-    + '<span class="chip ok">Cocok '+c.cocok+'</span>'
-    + '<span class="chip kurang">Kurang '+c.kurang+'</span>'
-    + '<span class="chip lebih">Lebih '+c.lebih+'</span>';
+    chip('semua', '', 'Dihitung '+c.counted+' dari '+c.total, 'Tampilkan semua barang')
+    + chip('cocok', 'ok', 'Cocok '+c.cocok, 'Filter barang yang cocok saja')
+    + chip('kurang', 'kurang', 'Kurang '+c.kurang, 'Filter barang yang kurang saja')
+    + chip('lebih', 'lebih', 'Lebih '+c.lebih, 'Filter barang yang lebih saja');
+}
+function setOpnameFilter(value){
+  var filterEl = document.getElementById('opnameFilter');
+  if(filterEl) filterEl.value = value;
+  var op = findOpname(selectedOpnameId);
+  if(op) updateOpnameChips(op);
+  renderOpnameLines();
 }
 function opnameBadgeHtml(line){
   var st = opnameLineStatus(line);
@@ -2779,6 +2799,7 @@ function renderOpnameLines(op){
   op.lines.forEach(function(line, idx){
     var st = opnameLineStatus(line);
     if(filter==='belum' && st!=='belum') return;
+    if((filter==='cocok'||filter==='kurang'||filter==='lebih') && st!==filter) return;
     if(filter==='selisih' && !(st==='kurang'||st==='lebih')) return;
     if(q && !itemMatches({kode:line.kode,nama:line.nama,locations:line.address?[{address:line.address,qty:0}]:[]}, q)) return;
     visible.push({ line:line, idx:idx });
@@ -2788,7 +2809,12 @@ function renderOpnameLines(op){
   var linesEl = document.getElementById('opnameLines');
   if(shown.length===0){
     linesEl.innerHTML = '<div class="empty" style="border:1px dashed var(--border);border-radius:12px">'
-      + (filter==='belum' ? 'Semua barang sudah dihitung.' : filter==='selisih' ? 'Tidak ada barang yang selisih.' : 'Tidak ada barang yang cocok dengan pencarian.')
+      + (filter==='belum' ? 'Semua barang sudah dihitung.'
+        : filter==='cocok' ? 'Belum ada barang yang cocok.'
+        : filter==='kurang' ? 'Tidak ada barang yang kurang.'
+        : filter==='lebih' ? 'Tidak ada barang yang lebih.'
+        : filter==='selisih' ? 'Tidak ada barang yang selisih.'
+        : 'Tidak ada barang yang cocok dengan pencarian.')
       + '</div>';
   } else {
     linesEl.innerHTML = shown.map(function(entry){
@@ -3681,7 +3707,11 @@ function bindAllControls(){
   bindSearch('masterSearch', renderMasterPicker);
   bindSearch('lokasiSearch', renderLokasiPicker);
   bindSearch('opnameSearch', function(){ renderOpnameLines(); });
-  document.getElementById('opnameFilter').addEventListener('change', function(){ renderOpnameLines(); }, false);
+  document.getElementById('opnameFilter').addEventListener('change', function(){ setOpnameFilter(this.value); }, false);
+  document.getElementById('opnameChips').addEventListener('click', function(ev){
+    var chipBtn = closestBtn(ev.target, 'button[data-opname-chip]');
+    if(chipBtn) setOpnameFilter(chipBtn.getAttribute('data-opname-chip'));
+  }, false);
 
   bindClick('btnExportCSV', exportCSV);
   bindClick('btnBackup', exportBackup);
