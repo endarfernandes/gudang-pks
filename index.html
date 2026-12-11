@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
-<title>Gudang PKS — Offline</title>
+<title>Gudang PKS — Private</title>
 <style>
 :root{
   --bg:#eceae4; --surface:#fbfaf7; --surface2:#e3e0d8; --border:#cfccc2;
@@ -31,9 +31,32 @@ button,input,label.filebtn{min-height:48px}
 .offline-block{flex:1;background:var(--gold);color:#141414;border-radius:var(--radius);padding:18px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:88px}
 .topbar h1{margin:0;font-family:Archivo,system-ui,sans-serif;font-size:20px;font-weight:800;line-height:1.15}
 .topbar p{margin:4px 0 0;font-size:13px;font-weight:600}
-.topbar-status{width:128px;flex:0 0 auto;display:flex;flex-direction:column;justify-content:center}
+.topbar-status{width:196px;flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .topbar-status strong{font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.2}
-.topbar-status span{font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+.topbar-status span{font-size:13px;color:var(--muted);line-height:1.35}
+.sync-actions{display:flex;gap:6px}
+.sync-actions .btn{flex:1;min-height:44px;padding:8px 6px;font-size:13px;white-space:nowrap}
+/* ---------- Layar login private ---------- */
+body.locked .topbar,body.locked main.wrap{display:none}
+.login-screen{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:24px 16px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+body.locked .login-screen{display:flex}
+.login-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 24px;box-shadow:0 18px 44px rgba(0,0,0,.14);text-align:center}
+.login-mark{width:64px;height:64px;margin:0 auto 16px;border-radius:16px;background:var(--kartu-bg);border:1.5px solid var(--kartu-border);display:flex;align-items:center;justify-content:center;color:var(--kartu-label)}
+.login-card h1{margin:0;font-family:Archivo,system-ui,sans-serif;font-size:26px;font-weight:800;line-height:1.2}
+.login-card p{color:var(--muted);font-size:15px;line-height:1.55;margin:12px 0 0}
+.btn-github{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:22px;background:#141414;color:#fff;border-radius:var(--radius);font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:16px;text-decoration:none;padding:14px 16px}
+.btn-github:active{opacity:.85}
+.login-note{font-size:13px!important}
+.login-error{display:none;color:var(--red);font-weight:700;font-size:14px;margin-top:16px;background:var(--red-bg);border:1px solid var(--red);border-radius:10px;padding:10px 12px;line-height:1.5}
+.login-error.show{display:block}
+.login-status{display:none;color:var(--muted);font-weight:700;font-size:14px;margin-top:16px}
+.login-status.show{display:block}
+/* ---------- Konflik sync ---------- */
+.conflictbar{display:none;background:var(--surface);border:2px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.conflictbar.show{display:block}
+.conflictbar h2{margin:0 0 6px;font-family:Archivo,system-ui,sans-serif;font-size:18px;font-weight:800}
+.conflictbar p{margin:6px 0;font-size:14px;line-height:1.55;color:var(--muted)}
+.conflictbar p strong{color:var(--text)}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px 40px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 4px;font-family:Archivo,system-ui,sans-serif;font-size:20px;font-weight:800}
@@ -229,20 +252,43 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
   .stok-table th,.stok-table td{padding-left:5px;padding-right:5px}
   .stok-table th{font-size:10px;letter-spacing:0}
   .tab-btn{font-size:12px;padding:10px 2px}
-  .topbar-status{width:112px}
+  .topbar-status{width:150px}
+  .topbar-status strong{font-size:14px}
+  .sync-actions .btn{font-size:12px;padding:8px 3px}
+  .login-card{padding:24px 18px}
 }
 </style>
 </head>
-<body>
+<body class="locked">
+<section class="login-screen" id="loginScreen" aria-label="Login Gudang PKS">
+  <div class="login-card">
+    <div class="login-mark" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"></circle></svg>
+    </div>
+    <h1>Gudang PKS — Private</h1>
+    <p>Masuk dengan akun GitHub pemilik untuk membuka catatan stok dan menyinkronkannya ke database.</p>
+    <a class="btn-github" id="btnLoginGithub" href="#">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      Login dengan GitHub
+    </a>
+    <div class="login-error" id="loginError" role="alert"></div>
+    <div class="login-status" id="loginStatus"></div>
+    <p class="login-note">Sesudah login sekali di HP ini, aplikasi tetap bisa dibuka dan dipakai tanpa sinyal di gudang. Perubahanmu tersimpan di HP dan tersinkron ke database begitu sinyal kembali.</p>
+  </div>
+</section>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="offline-block">
       <h1>Gudang PKS</h1>
-      <p>Catatan stok gudang — tanpa internet</p>
+      <p>Private · tersinkron ke database</p>
     </div>
     <div class="topbar-status">
-      <strong>100% Offline</strong>
-      <span>Data tersimpan di HP ini dan tidak hilang saat reload.</span>
+      <strong id="syncStatusText">Memeriksa sync…</strong>
+      <span id="syncStatusDetail">Data tersimpan di HP ini.</span>
+      <div class="sync-actions">
+        <button type="button" class="btn btn-gold" id="btnSyncNow">Sinkron Sekarang</button>
+        <button type="button" class="btn btn-outline" id="btnLogout">Logout</button>
+      </div>
     </div>
   </div>
 </header>
@@ -280,6 +326,18 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
     </div>
   </div>
 
+  <!-- KONFLIK SYNC: database lebih baru + HP ini punya perubahan belum tersinkron -->
+  <section class="conflictbar" id="conflictBar" aria-label="Konflik data sync">
+    <h2>Data di HP dan database berbeda</h2>
+    <p id="conflictLocalText"></p>
+    <p id="conflictRemoteText"></p>
+    <p>Pilih salah satu. Data yang tidak dipilih akan diganti — buat Backup JSON dulu di menu Stok kalau ragu.</p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn btn-gold" id="btnConflictLocal">Pakai data HP ini</button>
+      <button type="button" class="btn btn-outline" id="btnConflictRemote">Pakai data database</button>
+    </div>
+  </section>
+
   <!-- ================= MENU: STOK (HANYA UNTUK MELIHAT) ================= -->
   <div class="view show" id="viewStok">
    <div id="stokListWrap">
@@ -308,13 +366,13 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
         <tbody id="tableBody"></tbody>
       </table>
       <div class="empty" id="emptyState" style="display:none">
-        <strong>Belum ada barang.</strong><br>Tambah barang lewat menu Master Barang, atau ketuk “Reset ke Stok Asli (767 Barang)” di menu Master Barang untuk memuat lagi data awal.
+        <strong>Belum ada barang.</strong><br>Import Backup JSON di bawah untuk memulihkan data, atau tambah barang lewat menu Master Barang.
       </div>
     </div>
 
     <section class="card" aria-label="Export dan backup">
       <h2>Export &amp; Backup</h2>
-      <p class="muted">Data hanya ada di HP ini. Rutin buat backup — kalau HP hilang / rusak, data bisa dipulihkan dari file backup. Untuk memindahkan data saat ada sinyal, pakai Backup JSON / Export CSV ini.</p>
+      <p class="muted">Data tersimpan di HP ini dan tersinkron ke database private saat ada sinyal. Tetap rutin buat backup — kalau HP hilang / rusak, data bisa dipulihkan dari file backup atau dari database sesudah login lagi.</p>
       <div class="row">
         <button type="button" class="btn btn-green" id="btnExportCSV">Export CSV Stok</button>
         <button type="button" class="btn btn-gold" id="btnBackup">Backup JSON</button>
@@ -327,15 +385,16 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
         <label class="btn btn-outline" for="importFile" style="text-align:center">Import Backup JSON</label>
         <input id="importFile" class="hidden-file" type="file" accept=".json,application/json">
       </div>
-      <p class="muted" style="margin:12px 0 0;font-size:13px">Tombol Reset dan Hapus Semua Data sengaja dipindah ke menu Master Barang, jauh dari daftar stok, supaya tidak salah ketuk saat hanya melihat stok.</p>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">Tombol Hapus Semua Data sengaja dipindah ke menu Master Barang, jauh dari daftar stok, supaya tidak salah ketuk saat hanya melihat stok.</p>
     </section>
 
     <details>
-      <summary>Cara pakai offline &amp; pasang di layar HP</summary>
+      <summary>Cara pakai, login, sync &amp; pasang di layar HP</summary>
       <ol>
-        <li>Simpan file halaman ini di HP, lalu buka dengan <strong>Chrome</strong> — langsung jalan tanpa internet, tanpa install APK.</li>
+        <li>Login sekali dengan akun GitHub pemilik saat ada sinyal. Sesudah itu aplikasi langsung terbuka di HP ini, juga tanpa sinyal.</li>
+        <li>Di gudang tanpa sinyal, catat seperti biasa — perubahan tersimpan di HP dan status di atas menunjukkan “Belum tersinkron”. Begitu sinyal kembali, data tersinkron otomatis, atau ketuk <strong>Sinkron Sekarang</strong>.</li>
         <li>Supaya seperti aplikasi: di Chrome ketuk menu <strong>⋮</strong> → <strong>“Tambahkan ke Layar Utama” (Add to Home Screen)</strong> → <strong>Tambah</strong>.</li>
-        <li>Jangan pakai mode Incognito dan jangan hapus data Chrome untuk halaman ini — stok tersimpan di penyimpanan HP ini.</li>
+        <li>Jangan pakai mode Incognito dan jangan hapus data Chrome untuk halaman ini — sesi login dan stok lokal tersimpan di penyimpanan HP ini.</li>
         <li>Rutin ketuk <strong>Backup JSON</strong> di atas, lalu simpan / kirim file-nya ke tempat aman saat ada sinyal.</li>
       </ol>
     </details>
@@ -717,11 +776,10 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
       </div>
     </section>
 
-    <section class="card" aria-label="Reset dan hapus semua data">
+    <section class="card" aria-label="Hapus semua data">
       <h2>Zona Hati-hati</h2>
-      <p class="muted">Dua tombol ini memengaruhi <strong>semua</strong> data, jadi ditaruh di sini — jauh dari menu Stok — dan tetap meminta konfirmasi dulu. Buat Backup JSON di menu Stok sebelum memakai salah satunya.</p>
+      <p class="muted">Tombol ini memengaruhi <strong>semua</strong> data — di HP ini dan, sesudah tersinkron, di database — jadi ditaruh di sini, jauh dari menu Stok, dan tetap meminta konfirmasi dulu. Buat Backup JSON di menu Stok sebelum memakainya.</p>
       <div class="row">
-        <button type="button" class="btn btn-outline" id="btnReset">↩ Reset ke Stok Asli (767 Barang)</button>
         <button type="button" class="btn btn-red" id="btnClear">Hapus Semua Data</button>
       </div>
     </section>
@@ -732,6 +790,23 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 
 <script>
 var KEY = 'gudang_pks_simple_v1';
+/* Backend private: Supabase Auth (login GitHub) + tabel gudang_state.
+   Publishable key memang untuk frontend; data dilindungi RLS di database
+   (hanya pemilik yang login yang bisa membaca/menulis barisnya).
+   Tidak ada library eksternal: semua lewat fetch bawaan browser. */
+var SUPABASE_URL = 'https://gvvqxymkkvlixmzpmoyb.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_MHlJ49WvfyknWBCS_KaJmw_OkDgM3AT';
+var OWNER_EMAIL = 'endar.fernandes@gmail.com';
+var SESSION_KEY = 'gudang_pks_session_v1';
+var SYNC_META_KEY = 'gudang_pks_sync_meta_v1';
+var authSession = null;
+var syncMeta = { version:0, updated_at:null, lastSyncAt:null, dirty:false, localUpdatedAt:null };
+var suppressDirty = false;
+var syncInProgress = false;
+var syncQueued = false;
+var syncTimer = null;
+var pendingConflict = null;
+var lastSyncError = '';
 var items = [];
 var periods = [];
 var currentPeriodKey = '';
@@ -756,779 +831,6 @@ var selectedId = { masuk: null, keluar: null, master: null, lokasi: null };
 var PICK_LIMIT = 60;
 var totalsCache = {};
 
-/* Data awal stok asli: Persediaan Barang November 2026 — PT Satria Multi Sukses, Sei Taka Mill.
-   767 barang, total Stok Awal 52.808, dimasukkan sebagai Stok Awal Desember 2026.
-   Satuan ditulis dalam kurung di belakang Nama Barang. */
-var SEED_VERSION = 'stok-asli-767-2026-12';
-var SEED = [
-["13400222", "4B FLG UNIT UCF 212 (PCS)", 4],
-["13400224", "4B FLG UNIT UCF 214 (PCS)", 8],
-["13400226", "4B FLG UNIT UCF 217 (PCS)", 3],
-["13400227", "4B FLG UNIT UCF 218 (PCS)", 4],
-["13400229", "4B FLG UNIT UCT 215 (PCS)", 2],
-["13400763", "ADAPTER FAN PN 4N-3123 (PCS)", 1],
-["13400181", "ADAPTER H 319 (PCS)", 2],
-["13400548", "ADAPTER SKF HE 317 (UNIT)", 5],
-["13400133", "ADAPTER SLEAVE H 315 (PCS)", 6],
-["13400581", "ADAPTER SLEVE H313 (PCS)", 2],
-["13400385", "ADAPTOR AHX 3124 (PCS)", 2],
-["13401419", "ADAPTOR SLEEVE H3134 (PC)", 2],
-["13401000", "ADJUSTING CONE LHS&RHS PN1507 CB15T (SET)", 1],
-["13500967", "AIR FILTER ELEMENT SP116730 LIUGONG (PC)", 2],
-["13401081", "AIR FILTER PN 17801-JAB60 HINO (PC)", 1],
-["13401080", "AIR FILTER PN 17801-JAB70 HINO (PC)", 1],
-["13401505", "ALKALINITY TEST A01S (1000ML) (BTL)", 0],
-["13200569", "ALUMUNIUM SULFATE (KG)", 1650],
-["13800175", "AMPER METER 9E 200/5A (UN)", 4],
-["13800187", "AMPER MTR 9E 100/5A (PCS)", 5],
-["13800188", "AMPER MTR 9E 50/5A (PCS)", 2],
-["13800189", "AMPER MTR 9E 60/5A (PCS)", 3],
-["13401452", "ARMENIAN AA 101 PK COAGULANT (KG)", 20],
-["13401457", "ARMENIAN AA 1021 PK POLYMER (KG)", 100],
-["13401454", "ARMENIAN AA 302 BK SLUDGE DISPERSAN (KG)", 170],
-["13401455", "ARMENIAN AA 4021 BK PHOSPHATE (KG)", 50],
-["13401453", "ARMENIAN AA3031 BK ALKALINITY BOOST (KG)", 630],
-["13401554", "ARMENIAN ACHEMIST AA CR-100 (PCS)", 600],
-["13401552", "ARMENIAN INDICATOR H01B 500ML (ML)", 2],
-["13401551", "ARMENIAN INDICATOR H02I 100 GR (GR)", 2],
-["13401550", "ARMENIAN TITRANT H03V 500ML (ML)", 2],
-["13400459", "AUTO BREAK BW800 KAG 800AMP (SET)", 1],
-["13300404", "AUTO BREAKER SA100 3E 1000A (UNIT)", 1],
-["13401521", "AVR MX322 STAMFORD (PC)", 1],
-["13400220", "B HOURSING SNV 150-F-L (PCS)", 6],
-["13401623", "BACK UP ALARM ASSY PN 38B0251 (PC)", 0],
-["13401632", "BAFFLE 14A0161 LOADER (PC)", 0],
-["13400589", "BALL VALVE 1\" (PCS)", 4],
-["13400590", "BALL VALVE 1.5\" (PCS)", 3],
-["13400594", "BALL VALVE 1/2\" (PCS)", 0],
-["13401467", "BALL VALVE 1/2\"PVC (PC)", 3],
-["13401344", "BALL VALVE 2\"PVC (PC)", 5],
-["13400203", "BALL VALVE 3\" (PCS)", 2],
-["13400737", "BALL VALVE 3/4\" (PCS)", 6],
-["13400883", "BALL VALVE 4\" PN16 DN100 (PCS)", 2],
-["13400894", "BALL VALVE 6\" DN50 JIS 10K (PCS)", 2],
-["13401613", "BALL VALVE PVC 1' (PC)", 7],
-["13800104", "BALL VALVE PVC 3\" (PCS)", 2],
-["13800105", "BALL VALVE PVC 4\" (PCS)", 2],
-["13400927", "BALL VALVE VTV 2\" JIS 10K (PCS)", 3],
-["13700120", "BAN DALAM 17.5-25 24FLY (PCS)", 3],
-["13700116", "BAN DALAM UK 1000-20 (PCS)", 4],
-["13500785", "BAN DALAM UK 1100-20 (PC)", 1],
-["13700117", "BAN DALAM UK 7.50-16 (PCS)", 7],
-["13401397", "BAN HIDUP KOMPLIT ANGKONG BIG WHEEL (PC)", 0],
-["13700110", "BAN LUAR 1000-20 (PCS)", 3],
-["13401363", "BAN LUAR 1000-20 ADVANCE GL622A (PC)", 2],
-["13401277", "BAN LUAR 1000-20 TAPAK (PC)", 4],
-["13401321", "BAN LUAR 11.00-20 ADVANCE GL 992A (PC)", 2],
-["13500786", "BAN LUAR 11.00-20 CACING (PC)", 2],
-["13500807", "BAN LUAR 11.00-20 TAPAK (PC)", 2],
-["13700125", "BAN LUAR 7.50-16 (BUNGA CACING) (PCS)", 2],
-["13700104", "BAN LUAR LOADER 17.5-25. 24 FLY (PCS)", 2],
-["13700124", "BAN LUAR UK 7.50-16 (KASAR) (PCS)", 4],
-["13500823", "BEARING 22208-E1-XL (PC)", 2],
-["13400464", "BEARING 22213 E1-K-C3 (PCS)", 6],
-["13500161", "BEARING 22215-E1-XL-K-C3 (PCS)", 7],
-["13400186", "BEARING 22217 EK/C3 (PCS)", 5],
-["13400694", "BEARING 22222-E1-XL-K (PCS)", 7],
-["13400941", "BEARING 22224 E1-XL-C3 (PCS)", 3],
-["13400370", "BEARING 22224-E1-XL-K (PCS)", 3],
-["13400487", "BEARING 22226 E1-KC3 (PCS)", 8],
-["13500890", "BEARING 22313 E1-C3 (PC)", 7],
-["13400465", "BEARING 23220 E1A-M-C3 (PCS)", 4],
-["13400321", "BEARING 29420-E1-XL (PCS)", 1],
-["13500506", "BEARING 31309A (PCS)", 4],
-["13400287", "BEARING 32222 (PCS)", 7],
-["13500505", "BEARING 32309A (PCS)", 2],
-["13400783", "BEARING 5305ZZ (PCS)", 2],
-["13400707", "BEARING 6205 C3 (PCS)", 3],
-["13400369", "BEARING 6206 2ZR (PCS)", 10],
-["13500640", "BEARING 6211 2ZR (PC)", 3],
-["13500644", "BEARING 6212 2ZR (PC)", 3],
-["13500641", "BEARING 6306 2ZR (PC)", 6],
-["13500642", "BEARING 6310 2ZR (PC)", 4],
-["13500631", "BEARING 6311 2ZR (PC)", 3],
-["13400161", "BEARING 6312 C3 (PCS)", 2],
-["13400163", "BEARING 6313 C3 (PCS)", 1],
-["13500821", "BEARING 6317 ZZ (PC)", 4],
-["13401319", "BEARING 6407 C3 (PC)", 5],
-["13400322", "BEARING 7308-B (PCS)", 7],
-["13400489", "BEARING FAG 22219 E1K C3 (PCS)", 8],
-["13400492", "BEARING FAG 2308 -XL-TVP2 (PCS)", 5],
-["13400331", "BEARING FAG 29320 (PCS)", 2],
-["13400455", "BEARING FAG 6210 ZZ C3 (PCS)", 4],
-["13400495", "BEARING FAG 6307 C3 (PCS)", 4],
-["13400456", "BEARING FAG 6308 ZZ (PCS)", 4],
-["13500265", "BEARING FAG 6310 ZZ C3 (PCS)", 3],
-["13400428", "BEARING FAG 6317 (PCS)", 3],
-["13400269", "BEARING FYH 207 (PCS)", 7],
-["13400291", "BEARING FYH 209 (PCS)", 1],
-["13400963", "BEARING HOUSING PN9 CB3500 (PCS)", 3],
-["13400892", "BEARING HOUSING SNV 170 (PCS)", 2],
-["13400668", "BEARING HSG P/N4009 CB4000L (PCS)", 1],
-["13401147", "BEARING NTN 23132 AKD1C3 PN19 SUNLE (PC)", 3],
-["13400488", "BEARING NU 2308 TVP2 (PCS)", 1],
-["13500894", "BEARING NU 2313 E-XL-TVP2 (PC)", 3],
-["13400160", "BEARING NU 312/ECP (PCS)", 5],
-["13400162", "BEARING NU 313 (PCS)", 3],
-["13500824", "BEARING NU 317 C3 (PC)", 5],
-["13400493", "BEARING SKF 6311 (PCS)", 4],
-["13400491", "BEARING SKF 6311-C3 (PCS)", 4],
-["13500741", "BEARING SKF 6312 2Z (PC)", 1],
-["13400244", "BEARING SKF 7308 B (PCS)", 10],
-["13400245", "BEARING TINKEN 6317 (PCS)", 5],
-["13400973", "BEARING UCF 208-J (PCS)", 6],
-["13400436", "BEARING UCF 210 (PCS)", 4],
-["13400225", "BEARING UCF 216 (PCS)", 4],
-["13400496", "BEARING UCF 324 (PCS)", 4],
-["13401546", "BEARING UCP 205 (PCS)", 1],
-["13500538", "BEARING UCP 212 (PCS)", 4],
-["13400277", "BEARING UCP 314 (PCS)", 3],
-["13401448", "BESI HOLLOW 150X75X6M (BTG)", 4],
-["13401343", "BESI HOLLOW 50X50X6000MM (BTG)", 4],
-["13401133", "BESI SIKU 50X6MMX6M (BTG)", 8],
-["13401481", "BESI SIKU LUBANG 40X40X2MMX4000MM (BTG)", 10],
-["13200019", "BESI UNP 150 X 75 X 6.5MM - 6000MM (BTG)", 5],
-["13500923", "BESI WF 300 X 150 X 6.5 X 15MM X 6M (BTG)", 4],
-["13401104", "BLOWDOWN VALVE ARITA 1.5\" PN40 (PC)", 2],
-["13400571", "BODY VALVE SS316 1\"-BSPT (PCS)", 12],
-["13401540", "BOHLAM LAMPU LED MERAH (PC)", 2],
-["13401608", "BOLA LAMPU ACE LED 30 WATT (PC)", 4],
-["13401607", "BOLA LAMPU ACE LED 60 WATT (PC)", 1],
-["13500646", "BOLA LAMPU PHILIPS HPL-N 250W (PC)", 3],
-["13401178", "BOLT 00B0017 LIUGONG (PC)", 0],
-["13401631", "BOLT 00B0238 LOADER (PC)", 0],
-["13401171", "BOLT 17A7397 LIUGONG (PC)", 0],
-["13300451", "BOLT NUT 1 X 6 (PCS)", 34],
-["13300353", "BOLT NUT 1 X 9 (PCS)", 36],
-["13300334", "BOLT NUT 1\" X 4\" (PCS)", 50],
-["13300355", "BOLT NUT 1/2 X 2 (PCS)", 333],
-["13300373", "BOLT NUT 1/2 X 2.5 (PCS)", 100],
-["13300372", "BOLT NUT 1/2 X 3 (PCS)", 48],
-["13300337", "BOLT NUT 2/4 X 2.5\" (PCS)", 47],
-["13300427", "BOLT NUT 3/4 X 2 (PCS)", 109],
-["13300213", "BOLT NUT 3/4 X 2.5 (PCS)", 147],
-["13300202", "BOLT NUT 3/4 X 3.5\" (PCS)", 154],
-["13300368", "BOLT NUT 3/4 X 4 (PCS)", 20],
-["13300367", "BOLT NUT 3/4 X 5 (PCS)", 100],
-["13300209", "BOLT NUT 3/8 X 2\" (PCS)", 50],
-["13401030", "BOLT NUT 3/8X1.5\" (PC)", 20],
-["13300360", "BOLT NUT 5/8 X 2 (PCS)", 78],
-["13300203", "BOLT NUT 5/8 X 2.5\" (PCS)", 90],
-["13300204", "BOLT NUT 5/8 X 3\" (PCS)", 17],
-["13300207", "BOLT NUT 5/8 X 4\" (PCS)", 12],
-["13300212", "BOLT NUT 5/8 X 5\" (PCS)", 128],
-["13300205", "BOLT NUT 5/8 X 6' (PCS)", 78],
-["13300194", "BOLT NUT 7/8 X 6\" (PCS)", 16],
-["13500573", "BOLT PN25 SUNLEE 7125H (PCS)", 2],
-["13400651", "BOTTOM PLATE U/ DIGESTER (PCS)", 2],
-["13500166", "BUSH (SLEEVE) STAINLESS STEEL PN08 (PCS)", 4],
-["13401644", "BUSH PN 1B U/ SUNLE (PC)", 6],
-["13401165", "BUSHING 55A715 LIUGONG (PC)", 0],
-["13401361", "BUSHING COVER 53A3387 CLG835H-E (PC)", 0],
-["13401602", "CABLE AWG HARNESS BATT 2400465 (PCS)", 1],
-["13401604", "CABLLE POSSOTIVE PN-1886183 CAT (MTR)", 1],
-["13300422", "CAIRAN ANTI KARAT WD-40 (BTL)", 11],
-["13200568", "CALCIUM CARBONATE (KG)", 13300],
-["13401534", "CAMLOCK 4\"DC (PC)", 0],
-["13600124", "CANGKUL (PCS)", 7],
-["13500224", "CAP & PROBE GP PN 1779343 CAT (PCS)", 3],
-["13500063", "CAP PRESSURE 1531403 (PCS)", 1],
-["13401324", "CAPACITOR ABB TYPE CLMD 63, 60/65 (PC)", 2],
-["13500664", "CARBON BRUSH TOSITA MODEL NO.20-180 (PC)", 43],
-["13500919", "CASING COVER O-RING PN 420 SEL 80 (PC)", 5],
-["13500841", "CASING COVER O-RING PN420 KSSE3 SEL (PC)", 5],
-["13500979", "CAT DASAR EPOXY (KG)", 8],
-["13401522", "CAT MINYAK DAMAR NP925M (KG)", 10],
-["13401001", "CAT MINYAK GOLDEN YELLOW NP803 (KG)", 29],
-["13401490", "CAT MINYAK TRAFFIC GREEN NP123 (KG)", 12],
-["13401491", "CAT MINYAK VERMILLION NP600 (KG)", 15],
-["13501084", "CAT PENTA SPR GLOSS WARNA KUNING (KLG)", 12],
-["13400346", "CENTER TIE DOWN (SET)", 10],
-["13401637", "CHANGE OVER TEL CCF02503NSO 380 V (PC)", 1],
-["13401547", "CHECK VALVE 1.5 INCH (PCS)", 5],
-["13200280", "CHECK VALVE 3\" (EA)", 0],
-["13500544", "CHROMAX RED INSTLATING (KG)", 2],
-["13400256", "CIC CT COIL 1CY-3C. 250/5A (PCS)", 2],
-["13200667", "CLAMP HOSE 1/2\" (PCS)", 15],
-["13500980", "CLEAR COAT (KG)", 8],
-["13401647", "COMBINATION VALVE 13C0026 LOADER (PCS)", 1],
-["13401624", "COMPRESSOR SP113441 LOADER CLG835H- (PC)", 0],
-["13500054", "CON LINK RS 100-1R (PCS)", 14],
-["13500055", "CON LINK RS 100-2R (PCS)", 5],
-["13400734", "CON LINK RS 80 X 2R (PCS)", 10],
-["13500052", "CON LINK RS 80-1R (PCS)", 13],
-["13400626", "CON LINK RS160 X 2 (PCS)", 5],
-["13401219", "CONE GUIDE BUSH LOCK NUT PN1560A CB (PC)", 4],
-["13401220", "CONE GUIDE BUSH PN1560 CB15T (PC)", 4],
-["13500974", "CONE GUIDE LHS/RHS PN1504 CB15T (SET)", 2],
-["13401155", "CONE GUIDE LOCK LHS/RHS PN1502L/R (PC)", 2],
-["13401163", "CONNECTOR 00A7759 LIUGONG (PC)", 0],
-["13500247", "CONNECTOR WORM LENGTHENING SHAFT PN (PCS)", 4],
-["13500707", "CONNECTOR WORM SHAFT PN1508B CB15T (PC)", 3],
-["13600706", "CONTACT CLEANNER ELECTRIC CLEANING (BTL)", 2],
-["13100221", "COOLANT RADIATOR GENSET CAT (LTR)", 40],
-["13500850", "COOLANT REGULATOR TEMPERATU 2485513 (PC)", 2],
-["13401601", "COOLER TEMP 2657430 CAT (PCS)", 1],
-["13401308", "COUNTER BALANCE VBCD 1/2\"U/DRAW BRI (PC)", 1],
-["13401176", "COVER 53A0057 LIUGONG (PC)", 0],
-["13800184", "CURRENT T.FORMER 9E 100/5A (PCS)", 5],
-["13800185", "CURRENT T.FORMER 9E 50/5A (PCS)", 2],
-["13800186", "CURRENT T.FORMER 9E 60/5A (PCS)", 2],
-["13500962", "DIGITAL INDICATING CONTROLLER CHINO (PC)", 2],
-["13300186", "DONG IL 4\" A36BP (PCS)", 14],
-["13300187", "DONG IL 7\" A24RD 180X6,0X22,23 (PCS)", 20],
-["13300190", "DONG IL UK. 14\" (CUTTING) (PCS)", 0],
-["13400347", "DOOR STERILIZER 3200MM (PCS)", 2],
-["13500190", "DRIVE SHAFT RHS PN1522 CB15T (PCS)", 3],
-["13500737", "DRIVE SHAFT SFB CONVEYOR UK1640MM (BTG)", 2],
-["13401557", "ELBOW GALVANIS SCH40 4\" (PCS)", 5],
-["13500162", "ELBOW GALVANIS UK 3\" SCH80 (PCS)", 3],
-["13600623", "ELBOW HDPE 3\" (PCS)", 1],
-["13500201", "ELBOW HDPE 6\" (PCS)", 4],
-["13500553", "ELBOW MILD STEEL 3\" SCH40 (PCS)", 4],
-["13401010", "ELBOW PVC 1\" (PC)", 8],
-["13200677", "ELBOW PVC 3/4\" (PCS)", 10],
-["13400786", "ELBOW SS SCH40 12\" (PCS)", 1],
-["13400394", "ELBOW STAIN SCH40 2\" (PCS)", 8],
-["13400397", "ELBOW STAIN SCH40 4\" (PCS)", 1],
-["13401134", "ELBOW STAINLESS SCH40 1\" (PC)", 10],
-["13401408", "ELBOW STAINLESS SCH40 6\" (PC)", 2],
-["13401449", "ELBOW STEAM SCH80 6\" (PC)", 0],
-["13500126", "ELBOW STEAM SCH80 8\" (PCS)", 1],
-["13401302", "ELBOW UPVC SCH80 3\" (PC)", 10],
-["13401303", "ELBOW UPVC SCH80 4\" (PC)", 10],
-["13401112", "ELEMENT ASSEMBLY 2901935 GENSET CAT (PC)", 0],
-["13500039", "ELEMENT FILTER FA35-10 (PCS)", 5],
-["13401460", "EMERGENCY STOP SWITCH XB5AS8442 ZBE (PC)", 8],
-["13400650", "EXPELER ARM PN 4015 (PCS)", 5],
-["13401555", "F. FILTER FLEETGUARD FF5052 (PCS)", 4],
-["13401556", "F. FILTER FLEETGUARD FS1280 (PCS)", 4],
-["13400236", "FAN BELT B 62 (PCS)", 6],
-["13500848", "FERRULR 2H1193 GENSET CAT (PC)", 2],
-["13400484", "FILTER A7W - 2327 (PCS)", 2],
-["13400107", "FILTER AS 326-1643 (PCS)", 5],
-["13500968", "FILTER ELEMENT 53C0015 LIUGONG (PC)", 0],
-["13401626", "FILTER ELEMENT 53C0197 LOADER (PC)", 0],
-["13401628", "FILTER ELEMENT 53C0197 LOADER (PC)", 0],
-["13400106", "FILTER IR-0716 (PCS)", 6],
-["13400683", "FILTER OIL 3349 (PCS)", 4],
-["13400398", "FILTER OIL ENGINE 462-1171 (PCS)", 3],
-["13500724", "FILTER SEP 5134490 GENSET CAT (PC)", 2],
-["13500971", "FILTER UDARA ME073821 FUSO FN61FS (PC)", 1],
-["13400731", "FILTERING PN13 NSC8000 (PCS)", 2],
-["13401172", "FITTING GREASE 10B0051 LIUGONG (PC)", 0],
-["13401378", "FITTING HOSE R2,3/4\"X3/4BSPX800MM (PC)", 4],
-["13401381", "FITTING NIPPLE UNION 20S 20MM (PC)", 4],
-["13400648", "FLANGE 1\" PN16 (PCS)", 10],
-["13500946", "FLANGE 10\" MILD STEEL PN16 (PCS)", 1],
-["13400642", "FLANGE 12\" (PCS)", 10],
-["13400644", "FLANGE 2\" 10K (PCS)", 9],
-["13400645", "FLANGE 2\" PN16 (PCS)", 5],
-["13400723", "FLANGE 3\" PN16 10K (PCS)", 4],
-["13401516", "FLANGE 3\" UPVC SCH80 (PC)", 5],
-["13400886", "FLANGE 4\" PN16 10K (PCS)", 4],
-["13401549", "FLANGE 4\" SS JIS 10K (PCS)", 6],
-["13400208", "FLANGE 6\" (PCS)", 4],
-["13500013", "FLANGE 6\" PN16 (PCS)", 6],
-["13500212", "FLANGE 8\" MILD STEEL JIS 10K (PCS)", 7],
-["13401548", "FLANGE HDPE 2\" (PCS)", 15],
-["13600629", "FLANGE HDPE 4\" (PCS)", 2],
-["13700111", "FLAP BAN 1000-20 (PCS)", 0],
-["13700119", "FLAP BAN 17.5-25 24FLY (PCS)", 6],
-["13700109", "FLAP BAN 750-16 (PCS)", 5],
-["13500784", "FLAP BAN UK 1100-20 (PC)", 13],
-["13400802", "FLEX HOSE 3/4 X 13 PN788-0130 (PCS)", 2],
-["13400803", "FLEX HOSE UP 3/4 X 10 PN788-0133 (PCS)", 1],
-["13401120", "FLEXIBLE CONDUIT 3/4\" (ROLL)", 1],
-["13500838", "FLEXIBLE COUPLING FCL 315 CAST STEL (PC)", 1],
-["13401161", "FLEXIBLE HOSE 1.5\"30CM SS304 (PC)", 4],
-["13400137", "FLEXXIBLE COUPLING 180 (PCS)", 1],
-["13500868", "FLOWMETER SOLAR (PC)", 1],
-["13500965", "FUEL CUT SOLENOID VALVE SP223960 (PC)", 1],
-["13500978", "FUEL FILTER 1002 (PCS)", 4],
-["13401348", "FUEL FILTER 23304-JAF20 HINO 500 (PC)", 3],
-["13401347", "FUEL FILTER 23304-JAF40 HINO 500 (PC)", 3],
-["13500904", "FUEL FILTER 53C0052 LOADER LIUGONG (PC)", 0],
-["13400928", "FUEL FILTER 6723-71-6112 (PCS)", 1],
-["13401638", "FUEL FILTER FF5052 (PC)", 5],
-["13500934", "FUEL FILTER KM0006115 FUSO FN61FS (PCS)", 2],
-["13401245", "FUEL FILTER PN 23304-JAE51 HINO500 (PC)", 3],
-["13401032", "FUEL FILTER PN EF10090 FUSO FN61FS (PC)", 4],
-["13401031", "FUEL FILTER PN EF10100 FUSO FN61FS (PC)", 1],
-["13500933", "FUEL FILTER PN KM006110 FUSO FN61FS (PCS)", 1],
-["13500932", "FUEL FILTER PN ME035829 FUSO FN61FS (PCS)", 4],
-["13500905", "FUEL SEDIMENTOR SP114871 LIUGONG (PC)", 4],
-["13401639", "FUEL SEPARATOR FS1280 (PC)", 5],
-["13500940", "FUEL WATER SEP 4238521 GENSET CAT (PCS)", 1],
-["13400659", "FULE FILTER FUSO FC 1005 (PCS)", 0],
-["13401395", "GAS ACTUATED TAMP GAUGE WIKA F73 (PC)", 3],
-["13500663", "GATE VALVE 1.5\" CAST STEEL PN40 (PC)", 2],
-["13500662", "GATE VALVE 2\" CAST STEEL PN40 (PC)", 1],
-["13200069", "GEMBOK 50MM (EA)", 51],
-["13401323", "GEROBAK ANGKONG BAN BESAR ARTCO (PC)", 0],
-["13401267", "GLOBE VALVE 1\" PN16 (PC)", 4],
-["13500315", "GLOBE VALVE 1/2\" FORGET STEEL CLAS8 (PCS)", 2],
-["13400592", "GLOBE VALVE 2.5\" (PCS)", 2],
-["13401216", "GLOBE VALVE 3\" ANSI300 (PC)", 1],
-["13300446", "GRASE GADUS S3 T100 2 (KG)", 18],
-["13300449", "GRASE GADUS S3 V220C 3 (KG)", 54],
-["13401113", "GREASE CARTRIDGE TUH004C CAT (PC)", 4],
-["13401162", "GREASE FITTING 10B0352 LIUGONG (PC)", 0],
-["13100211", "GREASE GUN (PCS)", 0],
-["13300466", "GREASE SHELL GADUS S3 T100 2 (KG)", 35],
-["13401388", "HAND ELECTRIC BLOWER MK5503 (PC)", 1],
-["13401649", "HAND PALLET KAP 3T (UNIT)", 1],
-["13500754", "HANDLE GUN U/ TANGKI SOLAR (PC)", 1],
-["13500193", "HANGER BEARING 50MM (PCS)", 5],
-["13500650", "HANGER BEARING 70 MM (PC)", 6],
-["13500192", "HANGER BEARING 90MM (PCS)", 4],
-["13400964", "HARDEN BUSH PN17 CB3500 (PCS)", 2],
-["13200573", "HEXANE (LTR)", 190],
-["13300170", "HITACHI MAGNETIC CONTACTOR H 200 C (PCS)", 0],
-["13401625", "HORN ASSY 38B0187 LOADER CLG835H-E (PC)", 0],
-["13400770", "HOSE 1 X 1 MAX 330 BAR (PCS)", 9],
-["13400722", "HOSE 3/4 X 1 330BAR (PCS)", 5],
-["13401204", "HOSE 3/8X1M MAX 330 BAR (PC)", 5],
-["13401517", "HOSE AS 67C3619 LOADER CLG835H-E (PC)", 1],
-["13401620", "HOSE R2 3/8 X 6MTR MAX 330 BAR (PCS)", 2],
-["13401621", "HOSE R4 3/4 X 1MTR MAX 330 BAR (PCS)", 5],
-["13400246", "HOURS COUNTER 230V 50HZ (PCS)", 1],
-["13401633", "HYD OIL ISO VG 68 SP149667 (PAIL)", 0],
-["13500931", "HYDRAULIC OIL FILTER 16C0143 LIUGON (PCS)", 0],
-["13400835", "IFM SENSOR 05H500 50-1800MM (PCS)", 4],
-["13500204", "IMPELLER KEW PUMP KSSE3 SEK 100R (PCS)", 2],
-["13401420", "IMPELLER KEW PUMP KSSE3 SEK 40 (PC)", 2],
-["13500205", "IMPELLER KEW PUMP KSSE3 SEK 50R (PCS)", 2],
-["13500061", "IMPLER KEW PUMP ORBIT 40/380C (BTG)", 2],
-["13401470", "INLET PIPE PN0805 C/W INLET PN0805A (PC)", 3],
-["13401158", "INLET PN0802 NSC8000 (PC)", 3],
-["13200574", "ISO PROFYL (LTR)", 175],
-["13600616", "ISOLAB BRAKER 1000 ML (PCS)", 14],
-["13800101", "ISOLASI UNIBEL (PCS)", 27],
-["13401356", "IWAKI PICNOMETER CALIBRATED PICNO (PC)", 3],
-["13600621", "JAS HUJAN (PSG)", 5],
-["13500542", "JERIGEN 2LTR (PCS)", 30],
-["13500690", "JOTUN CAT SILER HIGH TEMPERATURE (KG)", 5],
-["13400775", "JOURNAL INLET PN17 SC800 (BTG)", 2],
-["13401141", "JOURNAL SHAFT(SOLID)PN0820 NSC8000 (PC)", 1],
-["13400678", "KABEL NYAF 1.5MM EXTRANA (ROLL)", 10],
-["13400673", "KABEL NYY 3 X 2.5 EXTRANA (ROLL)", 0],
-["13500816", "KACA ACRILIC PLASTIK (LBR)", 1],
-["13300382", "KACA LAS BENING (PCS)", 80],
-["13300381", "KACA LAS HITAM (PCS)", 39],
-["13600129", "KAIN MAJUN (KG)", 0],
-["13200234", "KASA ALUMINIUM DIA 1.5MM (LMBR)", 10],
-["13300182", "KAWAT LAS CIW-1 3.2MM (KG)", 6],
-["13300380", "KAWAT LAS HARDENING 4MM (KG)", 40],
-["13401329", "KAWAT LAS KUNINGAN 4MM (BTG)", 3],
-["13300181", "KAWAT LAS LB 52 3.2 MM (KG)", 30],
-["13300419", "KAWAT LAS LB52 3.2MM (KG)", 0],
-["13300371", "KAWAT LAS NC12 3.2MM (KG)", 89],
-["13300179", "KAWAT LAS NSN 308 (KG)", 4],
-["13300180", "KAWAT LAS NSN 309 UK. 3.2MM (KG)", 51],
-["13401650", "KAWAT LAS RB 3.2 MM (KG)", 50],
-["13300480", "KAWAT LAS RD 260.3.2MM (KG)", 15],
-["13300484", "KAWAT LAS RD26 UK 2.6MM (KG)", 15],
-["13300370", "KAWAT LAS RD718 4.0MM (KG)", 65],
-["13300450", "KAWAT LAS TH110 3.2 MM (KG)", 20],
-["13300444", "KAWAT LAS TITAN TH110 3.2 (KG)", 40],
-["13300443", "KAWAT LAS TITAN TH70 4.0 (KG)", 40],
-["13500616", "KEPALA AKI KUNINGAN MF440 (PC)", 6],
-["13400515", "KEW PUMP KSSR 80-200 (UNIT)", 0],
-["13500197", "KLINGER SIGHT GLASS BOILER TYPE A9 (PCS)", 4],
-["13401174", "KNUCKLE BEARING 25B0177 LIUGONG (PC)", 0],
-["13200098", "KUAS 3\" (EA)", 10],
-["13200099", "KUAS 4\" (EA)", 0],
-["13501010", "KUNCI PIPA (GASTONG) 18\" (PC)", 1],
-["13300471", "KUNCI RING 21MM (PCS)", 4],
-["13500771", "KUNCI RING PAS 17MM (PC)", 4],
-["13500772", "KUNCI RING PAS 19MM (PC)", 4],
-["13500773", "KUNCI RING PAS 24MM (PC)", 4],
-["13500774", "KUNCI RING PAS 28MM (PC)", 2],
-["13600696", "LAMPU JALAN LED BRP-131 100W (PCS)", 5],
-["13800205", "LAMPU PHILIPS 18 W (PCS)", 2],
-["13500751", "LAMPU TORNADO 45 WATT (PC)", 0],
-["13500575", "LCD HMI CERMATE PT2070 (UNIT)", 1],
-["13500271", "LEVEL SWITCH CONTROL JF-302T PARKER (PCS)", 2],
-["13401051", "LIFT CHECK VALVE 2\" PN 16 (PC)", 1],
-["13500263", "LIFT CHECK VALVE 8\" CAST IRON PN16 (PCS)", 1],
-["13401617", "LIGHTNING ARR 10KA 24KV (PCS)", 3],
-["13400410", "LINER BODY CENT CB NSC 8000 PN 41B (PCS)", 1],
-["13401242", "LINER BOLT CSK 1/2X3.5 PN0841D NSC (PC)", 14],
-["13401376", "LOADING RAMP SEAL HAND CONTROL 1/2\" (PC)", 3],
-["13401079", "LOCATING RING PLUMMER FAG SNV 130FL (PC)", 2],
-["13401610", "LOCK NUT PN.21 SUNLE SL-7125H (PC)", 1],
-["13401262", "LOCK WASHER PN0835A NSC8000 (PC)", 2],
-["13401464", "LOCKING RING PN932 SPECKPUMP ES5008 (PC)", 1],
-["13400836", "LONG ARM CB4000 PN14 (PCS)", 4],
-["13401479", "LOVIBOND 3/12 DISC PHOSPHATE CAT (PC)", 1],
-["13500970", "MAGNETIC CONTACTOR LC1D25E7C (PC)", 0],
-["13300153", "MAGNETIC CONTACTOR SC 5-1 (PCS)", 1],
-["13300176", "MAGNETIC CONTACTOR SC-0 (PCS)", 4],
-["13300151", "MAGNETIC CONTACTOR SC-N1 (PCS)", 5],
-["13300159", "MAGNETIC CONTACTOR SC-N2 (PCS)", 4],
-["13300152", "MAGNETIC CONTACTOR SC-N3 (PCS)", 5],
-["13300154", "MAGNETIC CONTACTOR SC-N4 (PCS)", 6],
-["13300155", "MAGNETIC CONTACTOR SC-N5 (PCS)", 2],
-["13300156", "MAGNETIC CONTACTOR SC-N6 (PCS)", 3],
-["13300157", "MAGNETIC CONTACTOR SC-N7 (PCS)", 0],
-["13300162", "MAGNETIC CONTACTOR SC-N8 (PCS)", 4],
-["13401149", "MARTIN RUBER TYRE COOUPLING F90F (PC)", 4],
-["13300459", "MATA CUTTING BESI UK 4\" (PCS)", 2],
-["13300460", "MATA CUTTING BESI UK 6\" (PCS)", 54],
-["13800204", "MCB 100A 3PHASE 380V (PCS)", 2],
-["13800878", "MCB 10A 1P 380V (PCS)", 6],
-["13800881", "MCB 250A 3P 380V (PCS)", 2],
-["13800890", "MCB 25A 1 PHASE (PCS)", 2],
-["13800880", "MCB 300A 3P 380V (PCS)", 0],
-["13500840", "MCB 30A 3P (PC)", 0],
-["13401643", "MCB 40 A 3 PHASE (PC)", 3],
-["13300383", "MCB 4A 1 PHASE (PCS)", 6],
-["13800884", "MCB 500A 3P 380V (PCS)", 1],
-["13800879", "MCB 50A 3P 380V (PCS)", 0],
-["13800213", "MCB 60A 3PHASE (PCS)", 3],
-["13300384", "MCB 6A 1 PHASE (PCS)", 8],
-["13800134", "MCCB SHUNTRIP COIL 240V-B9WRH-K (PCS)", 1],
-["13400942", "MECH SEAL CEHA 6102 (PCS)", 0],
-["13400861", "MECH SEAL DEHA 5103AAAFK (PCS)", 2],
-["13500022", "MECH SEAL HEGA 6506 (PCS)", 4],
-["13401049", "MECH SEAL KEW PUMP KSSE3 SEK 50R (PC)", 3],
-["13400720", "MECH SEAL KS-ORBIT 40/380 (PCS)", 3],
-["13400550", "MECH SEAL KSSR 80 -200 (PCS)", 1],
-["13400719", "MECH SEAL ROTEN 2-43G (PCS)", 3],
-["13401545", "MEMBRAN PACKING PUMP KDV-23H-PTC (1)", 3],
-["13400241", "MESH VIBRATING SCREEN # 10 (UNIT)", 5],
-["13401342", "MESIN GERINDA TANGAN BOSCH 4\" (UN)", 0],
-["13100101", "MINYAK SOLAR (LTR)", 22737],
-["13800875", "MOTOR SIREN MS-190 220V (PCS)", 9],
-["13500262", "M-SEAL STK 5P5678 (MTR)", 7],
-["13200628", "NALCO PAC N-3276 (KG)", 170],
-["13400173", "NOZZLE (DURAT) PN 48 (PCS)", 43],
-["13500220", "NOZZLE GAUGE 16 PCS MEASURING PINS (PCS)", 2],
-["13500884", "NOZZLE HOLDER NUT PN0844 NSC8000 (PC)", 3],
-["13500881", "NOZZLE HOUSING PN0850 NSC8000 (PC)", 9],
-["13400753", "NOZZLE SPRAY 2.5\" (PCS)", 0],
-["13401170", "NUT 03V0511 LIUGONG (PC)", 0],
-["13401468", "OIL DRAIN PIPE PN0831 NSC8000 (PC)", 3],
-["13500899", "OIL FILTER AS LU 1R1808 GENSET CAT (PC)", 3],
-["13400658", "OIL FILTER FUSO C1007 (PCS)", 2],
-["13500973", "OIL FILTER PN ME013307 CANTER (PC)", 4],
-["13500947", "OIL FILTER PN ME130968IDN FUSO FN61 (PCS)", 4],
-["13500963", "OIL FILTER SP177033 LIUGONG (PC)", 6],
-["13100044", "OIL RIMULA X15 W40, SHELL (L)", 90],
-["13400366", "OIL SEAL 100 X 120 X 13MM (PCS)", 5],
-["13400273", "OIL SEAL 100X130X10 NSC 8000 (PCS)", 2],
-["13400274", "OIL SEAL 100X130X13 NSC 8000 (PCS)", 7],
-["13400714", "OIL SEAL 110 X 140 X 14 (PCS)", 9],
-["13400432", "OIL SEAL 120 X 150 X 14 (PCS)", 5],
-["13400433", "OIL SEAL 130 X 160 X 13 (PCS)", 7],
-["13400434", "OIL SEAL 150 X 180 X 14 (PCS)", 9],
-["13400708", "OIL SEAL 30 X 50 X 10 (PCS)", 2],
-["13400388", "OIL SEAL 45 X 65 X 10 (PCS)", 4],
-["13400709", "OIL SEAL 53 X 63 X 6 (PCS)", 13],
-["13400712", "OIL SEAL 70 X 85 X 9 (PCS)", 7],
-["13401259", "OIL SEAL PN0803 NSC8000 (PC)", 2],
-["13401256", "OIL SEAL PN0836 NSC8000 (PC)", 1],
-["13200203", "OLI MEDITRAN 5X 15W-40 (LTR)", 0],
-["13100205", "OLI MEDITRAN EP-A SAE 140 (LTR)", 418],
-["13100201", "OLI MEDITRANS SAE 10 PERTAMINA (LTR)", 670],
-["13100204", "OLI MEDITRANS SAE 90 PERTAMINA (LTR)", 183],
-["13100213", "OLI SHELL 320 (LTR)", 129],
-["13401618", "OLI SHELL S2 GX 460 (LTR)", 134],
-["13100220", "OLI SHELL TELLUS S2 MX 46 (LTR)", 576],
-["13100214", "OLI TURBOLUBE 68 (LTR)", 200],
-["13401619", "O-RING P11 2.4MM X 10.8MM VITON (PCS)", 50],
-["13400553", "OUTLET PIECE CB15 PN1562 (PCS)", 2],
-["13400812", "PACKING KLINGRET 5MM (PCS)", 1],
-["13400809", "PACKING KLINGRET 6MM (PCS)", 1],
-["13400680", "PACKING TBA 0.5MM (PCS)", 2],
-["13500199", "PACKING TBA TEBAL 0.8MM (LBR)", 1],
-["13400508", "PACKING VIB SCREEN (PCS)", 8],
-["13300425", "PAKU RIVET (BOX)", 50],
-["13200634", "PH ALKALINITY N-2584 (KG)", 0],
-["13200635", "PHOSPATE N-3273 (KG)", 0],
-["13401640", "PHOSPATE TEST KIT REAGEN HI3833-050 (PACK)", 2],
-["13800143", "PILOT LAMP GREEN XB 5 AV M3 (PCS)", 30],
-["13800141", "PILOT LAMP RED XB 5 AV M4 (PCS)", 24],
-["13401102", "PILOX PUTIH (PC)", 6],
-["13401173", "PIN 60A0186 LIUGONG (PC)", 0],
-["13401166", "PIN 60A4383 LIUGONG (PC)", 0],
-["13500021", "PIN BUSH PN1533A (PCS)", 11],
-["13500060", "PIN BUSH PN1533A (PCS)", 30],
-["13401543", "PIN&BUSH U/FLEXIBLE COUPLING FCL180 (PC)", 26],
-["13401110", "PIPA GALVANIS 1.5\" - 6M (BTG)", 6],
-["13500871", "PIPA GALVANIS 2,5\" (BTG)", 3],
-["13200385", "PIPA GALVANIS DIA. 1\" - 6 M (BTG)", 14],
-["13200131", "PIPA GALVANIS DIA. 4\" - 6 M (BTG)", 1],
-["13401544", "PIPA HDPE 2\" X 6 MTR (BTG)", 50],
-["13400354", "PIPA HITAM SCH40 1.5\" (BTG)", 13],
-["13400795", "PIPA MILDSTEEL SCH80 4\" (BTG)", 2],
-["13600628", "PIPA PVC 12\" (BTG)", 12],
-["13600103", "PIPA PVC 2\" (BTNG)", 28],
-["13401024", "PIPA PVC 3/4\" (BTG)", 10],
-["13600105", "PIPA PVC 4\" (BTNG)", 20],
-["13200138", "PIPA PVC DIA. 3\" - 4 M (BTG)", 29],
-["13400741", "PIPA SCH40 3/4 (BTG)", 9],
-["13500284", "PIPA SEAMLESS HYDRAULIC 20X2X6000MM (BTG)", 5],
-["13401135", "PIPA STAINLESS SCH40 1\" (BTG)", 2],
-["13400994", "PIPA STAINLESS SCH40 2\" (BTG)", 14],
-["13400993", "PIPA STAINLESS SCH40 3\" (BTG)", 10],
-["13400889", "PIPA STEAM SCH40 1\" (BTG)", 14],
-["13400831", "PIPA STEAM SCH40 2\" (BTG)", 28],
-["13401304", "PIPA UPVC SCH80 2\" (BTG)", 10],
-["13401305", "PIPA UPVC SCH80 3\" (BTG)", 10],
-["13401306", "PIPA UPVC SCH80 4\" (BTG)", 10],
-["13500929", "PISAU POTONG RUMPUT MODEL BULAT (PCS)", 5],
-["13401641", "PL CAP PN24 U/SUNLE (PC)", 2],
-["13401642", "PL LOCK NUT PN21 U/SUNLE (PC)", 2],
-["13400531", "PLAT HITAM 6MM X 4 X 8 (KPG)", 10],
-["13400984", "PLAT MILD STEEL 120 X 240 X 6 (LMBR)", 7],
-["13500067", "PLAT MILD STEEL 240 X 120 X 6 (LMBR)", 5],
-["13400740", "PLATE 120 X 240 X 20 (LBR)", 2],
-["13401169", "PLATE 14A1172 LIUGONG (PC)", 0],
-["13401164", "PLATE 15A8946 LIUGONG (PC)", 0],
-["13500603", "POLYPLUS TEFLON MC BLUE 70MM X 1 MT (BTG)", 4],
-["13500808", "POLYPLUS TEFLON MC BLUE UK 130MMX1M (BTG)", 2],
-["13400666", "POWER SUPPLY DN4013 (UNIT)", 2],
-["13400823", "PREASURE GAUGE 4\" (PCS)", 2],
-["13800823", "PREASURE GAUGE 4\" (PCS)", 4],
-["13400641", "PREASURE GAUGE 8\" (PCS)", 1],
-["13400281", "PRESS CAGE 3/4 (PCS)", 1],
-["13401181", "PRESSURE GAUGE 0-10 BAR,1/8 (PC)", 2],
-["13500041", "PRESSURE GAUGE 250 BAR (PCS)", 3],
-["13401508", "PRESSURE GAUGE 4\" 0-6BAR CONN 1/2\" (PC)", 8],
-["13401221", "PRESSURE GAUGE 6\" SS GLYCERINE 0-6 (PC)", 0],
-["13401215", "PRESSURE GAUGE 6\"SS TYPE GLYCERINE (PC)", 0],
-["13500906", "PROXIMITY SWITCH 12-24 VDC AUTONICS (PC)", 2],
-["13401394", "PULLEY 2P TYPE B 6.5\" TAPPER LOCK (PC)", 2],
-["13401462", "PULLEY 3 JALUR TYPE B 5\" TAPER LOCK (PC)", 3],
-["13401461", "PULLEY 3 JALUR TYPE B 6\" TAPER LOCK (PC)", 2],
-["13400859", "PULLEY 3 PARIT B 4\" (PCS)", 1],
-["13400858", "PULLEY 3 PARIT B 6\" (PCS)", 1],
-["13400948", "PULLEY 3P TYPE-C 4\" (PCS)", 2],
-["13400947", "PULLEY 3P TYPE-C 5\" (PCS)", 2],
-["13401425", "PULLEY 4JALUR TYPE C 9\" TAPPER LOCK (PC)", 1],
-["13500069", "PULLEY 4P TYPE B 8\" (PCS)", 1],
-["13500115", "PULLEY DUPLEX DIA 186 MM (PCS)", 1],
-["13400856", "PULLEY DUPLEX TYPE-B 8\" (PCS)", 1],
-["13400933", "PULLEY SPB 3P 14\" 3020MM (PCS)", 2],
-["13800140", "PUSH BUTTON GREEN XB7 NA 31 (PCS)", 32],
-["13800139", "PUSH BUTTON RED XB7 NA 42 (PCS)", 20],
-["13500211", "RAILCO BUSH RG12 UK 135X80X640MM (PCS)", 5],
-["13401622", "RANTAI BAJA 13 MM (MTR)", 30],
-["13200651", "REDUCER 6\" KE 4\" PVC (PCS)", 1],
-["13500547", "REDUCER PVC 5 X 4 (PCS)", 3],
-["13401634", "REGULATOR 5736014 CAT (PC)", 0],
-["13300197", "REGULATOR OXYGEN (PCS)", 0],
-["13401434", "RELAY 8 KAKI C/W SOCKET (PC)", 5],
-["13400635", "REXTON CHAIN TR RS 100 X 2R (ROLL)", 2],
-["13500235", "REXTON CONNECTING LINK 4\" SOLID EXD (PCS)", 10],
-["13401487", "REXTON CONNECTING LINK RS 160-1R (PC)", 5],
-["13401320", "REXTON ROLLER CHAIN RS 100-1R (RL)", 2],
-["13500215", "REXTON ROLLER CHAIN RS 80-1R (PCS)", 1],
-["13401458", "REXTON ROLLER CHAIN RS 80-2R (RL)", 1],
-["13401426", "REXTON SPROCKET 4\"X10T DUCTILE (PC)", 2],
-["13401237", "REXTON SPROCKET 6\" X 8T (PC)", 6],
-["13400230", "REXTON SPROCKET CONVEYOR 6\" X 8T (PCS)", 2],
-["13500864", "RODA TROLLEY UK 4\" (PC)", 8],
-["13500057", "ROLER CHAIN RS 100-1R (ROLL)", 1],
-["13500056", "ROLER CHAIN RS 80-2R (ROLL)", 1],
-["13500847", "ROTATING SHAFT LIP TYPE SEAL 3S9643 (PC)", 2],
-["13400705", "RUBBER COUPLING 4 (PCS)", 184],
-["13400704", "RUBBER COUPLING 5 (PCS)", 6],
-["13200158", "RUBBER COUPLING 6\" (EA)", 18],
-["13400702", "RUBBER COUPLING 7 (PCS)", 58],
-["13401648", "RUBBER COUPLING KTR ROTEX 24 (PCS)", 2],
-["13500138", "RUBBER COUPLING UK3 (PCS)", 20],
-["13400934", "RUBBER FLEXIBLE 4\" PN16 (PCS)", 4],
-["13500313", "RUBBER TYRE COUPLING MARTIN FLEX FO (PCS)", 2],
-["13500597", "SAFETY VALVE 6301 6\"X10 PN16 (PCS)", 1],
-["13600164", "SARUNG TANGAN BIASA (PSNG)", 53],
-["13600134", "SARUNG TANGAN KULIT TYPE DSF 100507 (PSNG)", 35],
-["13401475", "SCRAP IRON (PC)", 12],
-["13500731", "SEAL GP-CSHF 1425868 GENSET CAT (PC)", 1],
-["13500217", "SEAL HOUSING PLUMMER BLOCK DH513 (PCS)", 4],
-["13500219", "SEAL HOUSING PLUMMER BLOCK DH517 (PCS)", 1],
-["13500738", "SEAL KIT CYL FLSK6335 PCS007-PK-016 (PC)", 4],
-["13500047", "SEAL KIT CYLINDER FLSK15070 (PCS)", 4],
-["13500666", "SEAL KIT FLSK4025I 4\"X2.5 Z-1020401 (PC)", 4],
-["13401485", "SEAL KIT FUEL WATER SEP 1410284 (PC)", 1],
-["13500233", "SEAL KIT FUEL WATER SEPARATOR141028 (PCS)", 1],
-["13500281", "SEAL KIT HYDRAULIC MOTOR GM2-630 (PCS)", 1],
-["13401636", "SEAL O RING 5F9144 CAT (PC)", 0],
-["13401635", "SEAL O RING 8F7219 CAT (PC)", 0],
-["13401476", "SEAL O-RING 1090072 GENSET CAT (PC)", 2],
-["13401600", "SEAL O-RING 2M9780 CAT (PCS)", 1],
-["13401443", "SEAL O-RING 2N5243 GENSET CAT (PC)", 1],
-["13500234", "SEAL O-RING 6V3831 GENSET CAT (PCS)", 4],
-["13401519", "SEAL O-RING KIT SOLENOID VALVE D1VW (PAC)", 1],
-["13401168", "SEAL RING 35C1676 LIUGONG (PC)", 0],
-["13401630", "SEAL RING 35C1677 (PC)", 0],
-["13401046", "SEAL ROD 616-070 HALLITE PN 43683 (PC)", 5],
-["13401045", "SEAL WIPER 70X80 HALLITE 834 (PC)", 5],
-["13600130", "SEKOP (PCS)", 5],
-["13600117", "SELANG BENANG UK.1\" (ROLL)", 4],
-["13600698", "SELANG OKSIGEN (MTR)", 80],
-["13500869", "SELENOID VALVE D3W004CNJW42 24VDC (PC)", 2],
-["13600118", "SEMEN (ZAK)", 6],
-["13401222", "SEMEN API CASTABLE C-16 (KG)", 680],
-["13600213", "SEMEN API MORTAR SK 34 (KG)", 300],
-["13200162", "SEMEN PC @ 50 KG (ZAK)", 6],
-["13401627", "SENSOR SWITCH PRESSURE PN 30B1324 (PC)", 0],
-["13600707", "SENTER SOROT (PCS)", 5],
-["13600207", "SEPATU SAFETY UK5 (PCS)", 29],
-["13600208", "SEPATU SAFETY UK6 (PCS)", 17],
-["13600209", "SEPATU SAFETY UK7 (PCS)", 12],
-["13600210", "SEPATU SAFETY UK8 (PCS)", 15],
-["13600211", "SEPATU SAFETY UK9 (PCS)", 2],
-["13500143", "SET SCREW PN51 NSC 8000 (PCS)", 8],
-["13500119", "SHAFT CRACK MIX ELEVATOR 832 MM D75 (BTG)", 2],
-["13400667", "SHAFT HOLDER P/N4016 CB4000L (LOT)", 3],
-["13500062", "SHAFT KEW PUMP ORBIT 40/380C (BTG)", 1],
-["13401465", "SHAFT NUT PN921 SPECK PUMP ES5008 (PC)", 1],
-["13401514", "SHAFT PN211 U/SPECK PUMPEN ES6506LL (PC)", 1],
-["13401645", "SHEAR PIN PN 1A C/W NUT (PC)", 6],
-["13401086", "SHEAR PIN PN1A C/W NUT 1C&COTTER (PC)", 5],
-["13401175", "SHIM 57A0053 LIUGONG (PC)", 0],
-["13600648", "SHOCK T PVC 12\" (PCS)", 4],
-["13400837", "SHORT ARM CB4000 PN13 (PCS)", 2],
-["13400717", "SIKU 150 X 150 X 6MTR (BTG)", 5],
-["13400363", "SIKU 75 X 75 X 8 MM (BTG)", 8],
-["13400832", "SINGLE DOOR CHECK VALVE 2\" (PCS)", 1],
-["13400834", "SINGLE DOOR CHECK VALVE 3\" (PCS)", 1],
-["13500614", "SKUN KABEL 70 MM (PC)", 25],
-["13401146", "SLEEVE BEARING AH 3132 PN20 SUNLE (PC)", 1],
-["13401005", "SOCK DRAT DALAM PVC 1\" (PC)", 6],
-["13600108", "SOCK TEE 3\" (PCS)", 28],
-["13401523", "SOCKET 3/4\"PVC (PC)", 10],
-["13401541", "SOCKET 4\"PVC (PC)", 4],
-["13401107", "SOCKET PVC 2\" (PC)", 3],
-["13500198", "SOCKET PVC 4\" (PCS)", 20],
-["13200409", "SOCKET PVC DIA. 3\" (EA)", 25],
-["13400499", "SOCKET RELLAY TIMER 8-IN-IP 48X (PCS)", 3],
-["13401298", "SOCKET UPVC SCH80 2\" (PC)", 10],
-["13401299", "SOCKET UPVC SCH80 3\" (PC)", 10],
-["13401300", "SOCKET UPVC SCH80 4\" (PC)", 10],
-["13200572", "SODA ASH (KG)", 3100],
-["13300138", "SOLDERING IRON 80 W (PCS)", 1],
-["13500228", "SOS COOLANT ANALYSIS HP428 CAT (PCS)", 1],
-["13500227", "SOS ENGINE ANALYSIS HP427 CAT (PCS)", 1],
-["13401130", "SPACER (INSIDE) PN6A CB4000 (PC)", 5],
-["13401131", "SPACER (OUTSIDE) PN8A CB4000 (PC)", 5],
-["13400732", "SPACER RING 14MM PN21 (PCS)", 0],
-["13401629", "SPACER SLEEVE 55A9716 LOADER (PC)", 0],
-["13401040", "SPERICAL BEARING 23132 PN7U/SUNLE (PC)", 1],
-["13401042", "SPERICAL BEARING 23134 PN9U/SUNLE (PC)", 3],
-["13400319", "SPHERICA RB 22220 EI (PCS)", 2],
-["13400124", "SPHERICAL 22215 E1K (BEARING) (PCS)", 6],
-["13400126", "SPHERICAL 23134 A E1AK.M (BEARING) (PCS)", 2],
-["13400166", "SPHERICAL BEARING 29320 PN 26 (PCS)", 0],
-["13400165", "SPHERICAL BEARING 29420 PN 25 (PCS)", 2],
-["13400399", "SPHERICAL BEARING FAG 22212 E1 (PCS)", 1],
-["13500200", "SPHERICAL ROLLER BEARING 22211 EK/3 (PCS)", 2],
-["13400997", "SPIRAL SOUND GASKET 10\" PN41 (PCS)", 10],
-["13400998", "SPIRAL WOUND GASKET 6\" PN42 (PCS)", 5],
-["13400996", "SPIRAL WOUND GASKET 8\" PN40 (PCS)", 6],
-["13401085", "SPIRAL WOUND GASKET METAL 10\" PN40 (PC)", 5],
-["13400663", "SPROCKET RS 100 X 2R X 21T (PCS)", 3],
-["13400662", "SPROCKET RS 100 X 2R X 38T (PCS)", 3],
-["13401422", "SPROCKET RS 100-1RX14T (PC)", 1],
-["13401423", "SPROCKET RS 100-1RX45T (PC)", 1],
-["13400661", "SPROCKET RS 80 X 2R X 38T (PCS)", 3],
-["13500213", "SPROCKET RS 80-1R X 15T (PCS)", 2],
-["13401353", "SPROCKET RS 80-1RX21T (PC)", 2],
-["13500593", "SPROCKET RS80-1R 17T (PCS)", 2],
-["13500793", "SPROXKET DUMMY 6\" X 12T (PC)", 4],
-["13300109", "STANG LAS 800 A KRISBOW (PCS)", 1],
-["13401480", "STATOR ROD PN 7 EMI 8MT/H (PC)", 18],
-["13401050", "STEAM TRAP BALL FLOAT 2\" PN 16 (PC)", 1],
-["13500658", "STEAM TRAP THERMODYNAMIC UK 1\" PN40 (PC)", 4],
-["13500949", "STRAINER FILTER 53C0947 LIUGONG (PCS)", 0],
-["13400538", "STRIP 9MM X 75 X 6M (KPG)", 8],
-["13200145", "STRIP 9MM X 75MM X 6 (BTG)", 3],
-["13400539", "STRIP BAR 50 X 8MM X 6M (PCS)", 24],
-["13401482", "STUD END HDPE C/W FLANGE 6\" (PC)", 2],
-["13500995", "STUFF BOX COVER PN212.1M KSSR80-200 (PCS)", 2],
-["13500289", "SUCTION STRAINER STR0704SG1M90P01/S (PCS)", 1],
-["13500285", "SUCTION STRAINER STR100SG1M90P01 (PCS)", 3],
-["13200636", "SULFITE N-2811 (KG)", 0],
-["13500684", "SWECO BEARING BRACKET SEAL PN09-151 (PC)", 6],
-["13401559", "SWECO CALMP R NUT PN 03-271 (PCS)", 10],
-["13401093", "SWECO SPRING PN S60S00201 (PC)", 12],
-["13401044", "SWECO SPRING SPOOL,PN S48K00226 (PC)", 5],
-["13401558", "SWECO V. RING BOLT PN S48401121 (PCS)", 8],
-["13401646", "SWECO V-CLAMP RING PN S60S81150 (SET)", 6],
-["13401128", "SWING CHECK VALVE 2\"JIS 10K (PC)", 2],
-["13401293", "SYNCHROSCOPE 400V 45-60HZ (PC)", 0],
-["13500876", "TALI TAMBANG 12 MM (M)", 88],
-["13500742", "TALI TAMBANG 9MM (M)", 90],
-["13401041", "TAPPER BEARING 32032 PN5H/SUNLE (PC)", 2],
-["13401542", "TEE 3X3X1.5\" UPVC SCH80 (PC)", 5],
-["13500188", "TEE HDPE 6\" (PCS)", 1],
-["13401008", "TEE PVC 1\" (PC)", 8],
-["13501009", "TEE PVC 3\"X2\" (PC)", 3],
-["13500185", "TEE SCH 8\" (PCS)", 4],
-["13200185", "TEE SOCKET PVC 2\" X 2\" X 2\" (EA)", 19],
-["13200186", "TEE SOCKET PVC 2\" X 2\" X 3/4\" (EA)", 46],
-["13200192", "TEE SOCKET PVC 6\" X 6\" X 4\" (EA)", 4],
-["13400833", "TEMPERATURE CONTROL VALVE", 1],
-["13500633", "THERMODYNAMIC STEAM TRAP FLGS31NF (PC)", 4],
-["13600144", "THINER (KLNG)", 5],
-["13600678", "TIMAH SOLDER 60/40 (PCS)", 2],
-["13800174", "TIMER NAIS TB-5560 (UNIT)", 2],
-["13800173", "TIMER OMRON H3CR 220V (PCS)", 1],
-["13400805", "TOP FLANGE ADAPTOR STC PN788-0186 (PCS)", 2],
-["13500739", "TOP SHAFT FRUIT ELEVATOR UK 1734 MM (BTG)", 2],
-["13400372", "TOR TR-ON/3 (6-9A) (PCS)", 2],
-["13800132", "TOR N3/3 12-18A (PCS)", 2],
-["13400376", "TOR TR5-1N/3 16-22A (PCS)", 5],
-["13400501", "TOR TR-N3/3 (34-50A) (PCS)", 3],
-["13500750", "TOR TR-N3/3 (65-95A) (PC)", 3],
-["13400189", "TOR TR-N-6/3 85-125 A (PCS)", 3],
-["13400190", "TOR TR-N-8/3 125-185 A (PCS)", 10],
-["13401271", "TOR TR-ON/3 (4-6A) (PC)", 5],
-["13400373", "TOR TR-ON/3 (7-11A) (PCS)", 2],
-["13400377", "TOR TR-ON/3 2.8-4.2A (PCS)", 5],
-["13400192", "TOR TR-ON/3 5-8 A (PCS)", 3],
-["13401316", "TRANSFER CARRIAGE WHEEL OUTER 330MM (PC)", 8],
-["13500966", "TRANSMISSION FILTER SP100275 (PC)", 2],
-["13401651", "U BOLT 1/2 X 4' (PCS)", 10],
-["13401179", "U COUPLING PN1505 CB15T (PC)", 1],
-["13500950", "U JOINT SP223580 LOADER LIUGONG (PCS)", 1],
-["13500861", "ULTRA HIGH AS FU 1R0749 GENSET CAT (PC)", 12],
-["13400726", "VAN BELT A52 (PCS)", 13],
-["13400101", "VAN BELT B 60 (PCS)", 5],
-["13400323", "VAN BELT B-52 (PCS)", 7],
-["13400324", "VAN BELT B-65 (PCS)", 7],
-["13400756", "VAN BELT B82 (PCS)", 13],
-["13400290", "VAN BELT SPB 2900 (PCS)", 10],
-["13401418", "VAN BELT SPC 5300 (PC)", 10],
-["13400622", "V-BELT 2240 (PCS)", 5],
-["13400624", "V-BELT 2330 (PCS)", 6],
-["13400318", "V-BELT 3500 (PCS)", 3],
-["13400617", "V-BELT B-50 (PCS)", 17],
-["13401279", "V-BELT B-55 (PC)", 11],
-["13400429", "V-BELT C92 (PCS)", 20],
-["13401351", "V-BELT SPB 2240 (PC)", 6],
-["13400687", "V-BELT SPB 3050 (PCS)", 14],
-["13400237", "V-BELT SPB 3100 (PCS)", 15],
-["13400431", "V-BELT SPB 3350 (PCS)", 10],
-["13401123", "V-BELT SPB 3500 LW (PC)", 4],
-["13401350", "V-BELT SPC 3350 (PC)", 16],
-["13400235", "V-BELT SPC 3500 (PCS)", 8],
-["13500843", "V-BLOCK PN20 CB4000 (PC)", 6],
-["13400247", "VIBRATING SCREEN MESH #20 (PCS)", 11],
-["13400251", "VIBRATING SCREEN MESH #30 (PCS)", 2],
-["13400252", "VIBRATING SCREEN MESH #40 (PCS)", 6],
-["13800138", "VOLT METER EC 96 (PCS)", 2],
-["13401182", "VTV PNEUMAX AIR FILTER REGULATOR (PC)", 1],
-["13401177", "WASHER 06B0176 LIUGONG (PC)", 0],
-["13400551", "WEARING PLATE CB15 PN1516 (PCS)", 1],
-["13401230", "WEARING RING PN0839 NSC8000 (PC)", 4],
-["13400293", "WORM SCREW P15 LHS PN 12A (PCS)", 0],
-["13400294", "WORM SCREW P15 RHS PN 12B (PCS)", 0],
-["13500050", "YTC ELECPNEUMATIC YT-100RDM532500 (UNIT)", 1]
-];
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmt(n){ return Number(n).toLocaleString('id-ID'); }
@@ -1672,46 +974,6 @@ function normalizePeriod(p){
   }
   return { key:String(p.key), status: p.status==='closed' ? 'closed' : 'open', stokAwal: awal };
 }
-/* Update sekali jalan ke stok asli 767 barang: master barang dan Stok Awal
-   bulan berjalan diganti data asli, sedangkan faktur, opname, alamat rak
-   (untuk kode yang sama), dan barang tambahan buatan sendiri dipertahankan. */
-function upgradeToRealStock(st){
-  var oldByKode = {};
-  st.items.forEach(function(it){ oldByKode[it.kode] = it; });
-  var realKodes = {};
-  var newItems = SEED.map(function(r,i){
-    realKodes[r[0]] = true;
-    var old = oldByKode[r[0]];
-    return { id:'seed'+i, kode:r[0], nama:r[1], stokAwal:r[2], masuk:0, keluar:0,
-      locations: old ? normalizeLocations(old.locations) : [],
-      createdPeriodKey: st.currentPeriodKey };
-  });
-  var custom = st.items.filter(function(it){
-    return !realKodes[it.kode] && !/^seed\d+$/.test(it.id || '');
-  });
-  st.items = newItems.concat(custom);
-  var cur = null;
-  st.periods.forEach(function(p){ if(p.key === st.currentPeriodKey) cur = p; });
-  if(!cur){ cur = st.periods[st.periods.length-1]; st.currentPeriodKey = cur.key; }
-  var awal = {};
-  SEED.forEach(function(r){ awal[r[0]] = r[2]; });
-  custom.forEach(function(it){
-    awal[it.kode] = Number(cur.stokAwal[it.kode] != null ? cur.stokAwal[it.kode] : it.stokAwal) || 0;
-  });
-  cur.stokAwal = awal;
-  return st;
-}
-function seedState(){
-  var key = currentMonthKey();
-  var awal = {};
-  var seedItems = SEED.map(function(r,i){
-    awal[r[0]] = r[2];
-    return { id:'seed'+i, kode:r[0], nama:r[1], stokAwal:r[2], masuk:0, keluar:0, locations:[], createdPeriodKey:key };
-  });
-  return { items:seedItems, periods:[{key:key,status:'open',stokAwal:awal}],
-    currentPeriodKey:key, selectedPeriodKey:key,
-    masukInvoices:[], keluarInvoices:[], opnames:[], locationMoves:[] };
-}
 function emptyState(){
   var key = currentMonthKey();
   return { items:[], periods:[{key:key,status:'open',stokAwal:{}}],
@@ -1804,15 +1066,29 @@ function load(){
   var raw = null;
   try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
   if(raw === null || raw === undefined){
-    applyState(seedState()); save(); return;
+    /* HP baru / belum ada data lokal: mulai kosong. Data diambil dari
+       database sesudah login; tidak ada data contoh yang dikarang. */
+    applyState(emptyState());
+    suppressDirty = true; save(); suppressDirty = false;
+    return;
   }
   var st = null;
-  var parsed = null;
-  try{ parsed = JSON.parse(raw); st = stateFromParsed(parsed); }catch(e){ st = null; }
-  if(st && (!parsed || parsed.seedVersion !== SEED_VERSION)) st = upgradeToRealStock(st);
+  try{ st = stateFromParsed(JSON.parse(raw)); }catch(e){ st = null; }
   if(!st) st = emptyState();
   applyState(st);
-  save(); /* tulis ulang dalam format baru, kunci penyimpanan tetap sama */
+  /* Tulis ulang dalam format baru, kunci penyimpanan tetap sama.
+     Ini bukan perubahan pengguna, jadi tidak menandai data kotor. */
+  suppressDirty = true; save(); suppressDirty = false;
+}
+function serializeState(){
+  return { version:9, items:items, periods:periods,
+    currentPeriodKey:currentPeriodKey, selectedPeriodKey:selectedPeriodKey,
+    masukInvoices:masukInvoices, keluarInvoices:keluarInvoices, opnames:opnames,
+    locationMoves:locationMoves, keluarLog:keluarLog };
+}
+function localHasData(){
+  return items.length > 0 || masukInvoices.length > 0 || keluarInvoices.length > 0
+    || opnames.length > 0 || locationMoves.length > 0;
 }
 function save(){
   rebuildTotals();
@@ -1822,12 +1098,15 @@ function save(){
     it.stokAwal = s.awal; it.masuk = s.masuk; it.keluar = s.keluar;
   });
   syncKeluarLog();
-  try{
-    localStorage.setItem(KEY, JSON.stringify({ seeded:true, version:8, seedVersion:SEED_VERSION, items:items, periods:periods,
-      currentPeriodKey:currentPeriodKey, selectedPeriodKey:selectedPeriodKey,
-      masukInvoices:masukInvoices, keluarInvoices:keluarInvoices, opnames:opnames,
-      locationMoves:locationMoves, keluarLog:keluarLog }));
-  }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify(serializeState())); }catch(e){}
+  if(!suppressDirty){
+    /* Perubahan pengguna: tandai belum tersinkron dan jadwalkan sync. */
+    syncMeta.dirty = true;
+    syncMeta.localUpdatedAt = new Date().toISOString();
+    saveSyncMeta();
+    updateSyncStatus();
+    scheduleSync();
+  }
 }
 function syncKeluarLog(){
   var flat = [];
@@ -1840,6 +1119,530 @@ function syncKeluarLog(){
   });
   keluarLog = flat;
 }
+
+/* ---------------- Login private & sync database ----------------
+   Alur: login GitHub lewat Supabase Auth (redirect, token di hash URL),
+   sesi disimpan di HP ini supaya aplikasi tetap terbuka tanpa sinyal,
+   data lokal (kunci lama) disinkronkan utuh ke tabel gudang_state.
+   Konflik tidak pernah ditimpa diam-diam: pengguna memilih. */
+function saveSyncMeta(){
+  try{ localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); }catch(e){}
+}
+function loadSyncMeta(){
+  var raw = null;
+  try{ raw = localStorage.getItem(SYNC_META_KEY); }catch(e){ raw = null; }
+  if(raw){
+    try{
+      var m = JSON.parse(raw);
+      if(m && typeof m === 'object'){
+        syncMeta = { version:Number(m.version)||0, updated_at:m.updated_at||null,
+          lastSyncAt:m.lastSyncAt||null, dirty:!!m.dirty, localUpdatedAt:m.localUpdatedAt||null };
+        return;
+      }
+    }catch(e){}
+  }
+  /* Belum pernah sync dari HP ini: data lokal yang sudah ada dianggap
+     belum tersinkron, supaya login pertama menguploadnya ke database. */
+  syncMeta = { version:0, updated_at:null, lastSyncAt:null,
+    dirty:localHasData(), localUpdatedAt:null };
+  saveSyncMeta();
+}
+function formatSyncClock(iso){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return String(d.getHours()).padStart(2,'0') + '.' + String(d.getMinutes()).padStart(2,'0');
+}
+function formatSyncWhen(iso){
+  if(!iso) return 'waktu tidak tercatat';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso);
+  var tgl = '';
+  try{ tgl = d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ tgl = String(iso).slice(0,10); }
+  return tgl + ' pukul ' + formatSyncClock(iso);
+}
+function isOnline(){ return typeof navigator === 'undefined' || navigator.onLine !== false; }
+function updateSyncStatus(){
+  var textEl = document.getElementById('syncStatusText');
+  var detailEl = document.getElementById('syncStatusDetail');
+  var btn = document.getElementById('btnSyncNow');
+  if(!textEl || !detailEl) return;
+  var text, detail;
+  if(syncInProgress){
+    text = 'Menyinkronkan…';
+    detail = 'Menghubungi database private.';
+  } else if(pendingConflict){
+    text = 'Konflik data';
+    detail = 'Pilih data HP ini atau data database di bawah.';
+  } else if(!isOnline()){
+    text = syncMeta.dirty ? 'Offline · Belum tersinkron' : 'Offline';
+    detail = syncMeta.dirty
+      ? 'Perubahan tersimpan di HP, akan sync saat ada sinyal.'
+      : 'Data lokal siap dipakai tanpa sinyal.';
+  } else if(syncMeta.dirty){
+    text = 'Belum tersinkron';
+    detail = lastSyncError || 'Akan sync saat ada sinyal — atau ketuk Sinkron Sekarang.';
+  } else if(syncMeta.lastSyncAt){
+    text = 'Tersinkron · ' + formatSyncClock(syncMeta.lastSyncAt);
+    detail = 'Database private · versi ' + syncMeta.version + '.';
+  } else if(syncMeta.version > 0){
+    text = 'Tersinkron';
+    detail = 'Database private · versi ' + syncMeta.version + '.';
+  } else {
+    text = localHasData() ? 'Belum tersinkron' : 'Database masih kosong';
+    detail = localHasData()
+      ? 'Data di HP ini siap diupload ke database.'
+      : 'Import Backup JSON atau tambah barang di Master Barang.';
+  }
+  textEl.textContent = text;
+  detailEl.textContent = detail;
+  if(btn) btn.disabled = syncInProgress || !authSession;
+}
+function scheduleSync(){
+  if(!authSession || pendingConflict || !isOnline()){ updateSyncStatus(); return; }
+  if(syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){ syncTimer = null; syncNow('change'); }, 2500);
+}
+function showLogin(message, isError){
+  document.body.classList.add('locked');
+  var errEl = document.getElementById('loginError');
+  var statusEl = document.getElementById('loginStatus');
+  if(errEl){
+    errEl.textContent = isError ? (message || '') : '';
+    errEl.classList.toggle('show', !!(isError && message));
+  }
+  if(statusEl){
+    statusEl.textContent = !isError ? (message || '') : '';
+    statusEl.classList.toggle('show', !!(!isError && message));
+  }
+  var btn = document.getElementById('btnLoginGithub');
+  if(btn) btn.href = loginUrl();
+}
+function showApp(){
+  document.body.classList.remove('locked');
+  updateSyncStatus();
+}
+function loginUrl(){
+  var here = String(location.href || '').split('#')[0];
+  return SUPABASE_URL + '/auth/v1/authorize?provider=github&redirect_to=' + encodeURIComponent(here);
+}
+function parseHashParams(hash){
+  var out = {};
+  var raw = String(hash || '').replace(/^#/, '');
+  if(!raw) return out;
+  raw.split('&').forEach(function(pair){
+    if(!pair) return;
+    var idx = pair.indexOf('=');
+    var k = idx === -1 ? pair : pair.slice(0, idx);
+    var v = idx === -1 ? '' : pair.slice(idx + 1);
+    try{ out[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); }
+    catch(e){ out[k] = v; }
+  });
+  return out;
+}
+function cleanHashFromUrl(){
+  try{ history.replaceState(null, '', location.pathname + location.search); }
+  catch(e){ try{ location.hash = ''; }catch(e2){} }
+}
+function isOwnerUser(user){
+  return !!(user && user.email && String(user.email).toLowerCase() === OWNER_EMAIL);
+}
+function sessionFromTokens(data, user){
+  var expiresAt = null;
+  if(data && data.expires_at) expiresAt = Number(data.expires_at) * 1000;
+  else if(data && data.expires_in) expiresAt = Date.now() + Number(data.expires_in) * 1000;
+  else expiresAt = Date.now() + 3600 * 1000;
+  return { access_token:data.access_token, refresh_token:data.refresh_token || '',
+    expires_at:expiresAt, user:user || data.user || null };
+}
+function storeSession(){
+  try{
+    if(authSession) localStorage.setItem(SESSION_KEY, JSON.stringify(authSession));
+    else localStorage.removeItem(SESSION_KEY);
+  }catch(e){}
+}
+function loadStoredSession(){
+  var raw = null;
+  try{ raw = localStorage.getItem(SESSION_KEY); }catch(e){ raw = null; }
+  if(!raw) return null;
+  try{
+    var s = JSON.parse(raw);
+    if(s && s.access_token && isOwnerUser(s.user) && s.user.id) return s;
+  }catch(e){}
+  return null;
+}
+function syncError(message, status){
+  var err = new Error(message);
+  err.status = status || 0;
+  return err;
+}
+function fetchJson(url, opts){
+  return fetch(url, opts || {}).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      if(text){ try{ data = JSON.parse(text); }catch(e){ data = null; } }
+      return { ok:res.ok, status:res.status, data:data };
+    });
+  });
+}
+function apiErrorMessage(res, fallback){
+  var d = res && res.data;
+  if(d && (d.message || d.msg || d.error_description || d.error)){
+    return String(d.message || d.msg || d.error_description || d.error);
+  }
+  return fallback + ' (HTTP ' + (res ? res.status : '?') + ')';
+}
+function getUserWithToken(accessToken){
+  return fetchJson(SUPABASE_URL + '/auth/v1/user', {
+    method:'GET',
+    headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + accessToken }
+  }).then(function(res){
+    if(!res.ok) throw syncError(apiErrorMessage(res, 'Gagal memeriksa akun'), res.status);
+    return res.data;
+  });
+}
+function refreshSession(){
+  if(!authSession || !authSession.refresh_token){
+    return Promise.reject(syncError('Sesi berakhir, silakan login lagi', 401));
+  }
+  return fetchJson(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+    method:'POST',
+    headers:{ 'apikey':SUPABASE_KEY, 'Content-Type':'application/json' },
+    body:JSON.stringify({ refresh_token:authSession.refresh_token })
+  }).then(function(res){
+    if(!res.ok) throw syncError(apiErrorMessage(res, 'Sesi berakhir, silakan login lagi'), res.status);
+    var user = res.data.user || authSession.user;
+    if(user && !isOwnerUser(user)) throw syncError('Akun ini bukan pemilik Gudang PKS', 403);
+    var oldRefresh = authSession.refresh_token;
+    authSession = sessionFromTokens(res.data, user);
+    if(!authSession.refresh_token) authSession.refresh_token = oldRefresh;
+    storeSession();
+    return authSession;
+  });
+}
+function ensureFreshToken(force){
+  if(!authSession) return Promise.reject(syncError('Belum login', 401));
+  var soon = !authSession.expires_at || (authSession.expires_at - Date.now() < 60000);
+  if(force || soon) return refreshSession();
+  return Promise.resolve(authSession);
+}
+function ensureUserId(){
+  if(authSession && authSession.user && authSession.user.id) return Promise.resolve(authSession.user);
+  return ensureFreshToken(false).then(function(){
+    return getUserWithToken(authSession.access_token);
+  }).then(function(user){
+    if(!isOwnerUser(user)) throw syncError('Akun ini bukan pemilik Gudang PKS', 403);
+    authSession.user = user;
+    storeSession();
+    return user;
+  });
+}
+function supabaseRequest(path, opts, retried){
+  opts = opts || {};
+  return ensureFreshToken(false).then(function(){
+    var headers = { 'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + authSession.access_token };
+    if(opts.body) headers['Content-Type'] = 'application/json';
+    if(opts.prefer) headers['Prefer'] = opts.prefer;
+    return fetchJson(SUPABASE_URL + path, {
+      method:opts.method || 'GET', headers:headers, body:opts.body || undefined
+    });
+  }).then(function(res){
+    if(res.status === 401 && !retried){
+      return refreshSession().then(function(){ return supabaseRequest(path, opts, true); });
+    }
+    return res;
+  });
+}
+function fetchRemoteRow(){
+  return supabaseRequest('/rest/v1/gudang_state?select=state,version,updated_at', { method:'GET' })
+    .then(function(res){
+      if(!res.ok) throw syncError(apiErrorMessage(res, 'Gagal membaca database'), res.status);
+      var rows = Array.isArray(res.data) ? res.data : [];
+      return rows.length ? rows[0] : null;
+    });
+}
+function uploadLocal(targetVersion){
+  var snapshotLocalUpdatedAt = syncMeta.localUpdatedAt;
+  var updatedAt = new Date().toISOString();
+  var body = JSON.stringify({
+    owner_id:authSession.user.id,
+    state:serializeState(),
+    version:targetVersion,
+    updated_at:updatedAt
+  });
+  return supabaseRequest('/rest/v1/gudang_state', {
+    method:'POST', body:body, prefer:'resolution=merge-duplicates,return=representation'
+  }).then(function(res){
+    if(!res.ok) throw syncError(apiErrorMessage(res, 'Gagal mengupload ke database'), res.status);
+    syncMeta.version = targetVersion;
+    syncMeta.updated_at = updatedAt;
+    syncMeta.lastSyncAt = updatedAt;
+    /* Kalau ada perubahan baru selama upload berjalan, tetap kotor. */
+    syncMeta.dirty = syncMeta.localUpdatedAt !== snapshotLocalUpdatedAt;
+    if(!syncMeta.dirty) syncMeta.localUpdatedAt = null;
+    saveSyncMeta();
+    return 'uploaded';
+  });
+}
+function downloadRemote(row){
+  var st = stateFromParsed(row.state);
+  if(!st) throw syncError('Data di database tidak bisa dibaca', 0);
+  suppressDirty = true;
+  try{ applyState(st); save(); } finally { suppressDirty = false; }
+  syncMeta.version = Number(row.version) || 0;
+  syncMeta.updated_at = row.updated_at || null;
+  syncMeta.lastSyncAt = new Date().toISOString();
+  syncMeta.dirty = false;
+  syncMeta.localUpdatedAt = null;
+  saveSyncMeta();
+  refreshAll();
+  return 'downloaded';
+}
+function hasUnsavedWork(){
+  return fakturDraft.length > 0 || keluarDraft.length > 0
+    || !!editingMasukId || !!editingKeluarId;
+}
+function showConflict(row){
+  pendingConflict = row;
+  var localEl = document.getElementById('conflictLocalText');
+  var remoteEl = document.getElementById('conflictRemoteText');
+  var bar = document.getElementById('conflictBar');
+  if(localEl){
+    localEl.innerHTML = '<strong>Data HP ini</strong> — '
+      + (syncMeta.dirty
+        ? 'ada perubahan belum tersinkron, terakhir diubah ' + esc(formatSyncWhen(syncMeta.localUpdatedAt)) + '.'
+        : 'ada draft faktur yang belum disimpan di HP ini.');
+  }
+  if(remoteEl){
+    remoteEl.innerHTML = '<strong>Data database</strong> — versi ' + esc(String(row.version))
+      + ', terakhir tersinkron ' + esc(formatSyncWhen(row.updated_at)) + '.';
+  }
+  if(bar){
+    bar.classList.add('show');
+    try{ bar.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+  }
+  updateSyncStatus();
+}
+function hideConflict(){
+  pendingConflict = null;
+  var bar = document.getElementById('conflictBar');
+  if(bar) bar.classList.remove('show');
+}
+function reconcile(row){
+  if(!row){
+    /* Database kosong: upload data HP ini (login pertama). Kalau HP juga
+       kosong, biarkan kosong — arahannya tampil di menu Stok. */
+    if(localHasData() || syncMeta.dirty){
+      return uploadLocal(Math.max(1, syncMeta.version + 1));
+    }
+    syncMeta.version = 0;
+    syncMeta.dirty = false;
+    saveSyncMeta();
+    return Promise.resolve('empty');
+  }
+  var remoteVersion = Number(row.version) || 0;
+  if(remoteVersion > syncMeta.version){
+    if(syncMeta.dirty || hasUnsavedWork()){
+      showConflict(row);
+      return Promise.resolve('conflict');
+    }
+    var action = downloadRemote(row);
+    toast('Data terbaru diambil dari database');
+    return Promise.resolve(action);
+  }
+  if(syncMeta.dirty){
+    return uploadLocal(Math.max(remoteVersion, syncMeta.version) + 1);
+  }
+  if(remoteVersion < syncMeta.version){
+    /* Database tertinggal dari versi terakhir yang diketahui HP ini. */
+    return uploadLocal(syncMeta.version);
+  }
+  syncMeta.updated_at = row.updated_at || syncMeta.updated_at;
+  if(!syncMeta.lastSyncAt) syncMeta.lastSyncAt = row.updated_at || null;
+  saveSyncMeta();
+  return Promise.resolve('clean');
+}
+function handleSyncFailure(err){
+  var status = err && err.status;
+  if(status === 400 || status === 401 || status === 403){
+    /* Sesi benar-benar tidak berlaku lagi. Data lokal tidak dihapus. */
+    authSession = null;
+    storeSession();
+    hideConflict();
+    showLogin('Sesi login berakhir. Login lagi untuk membuka dan menyinkronkan data — data di HP ini tidak dihapus.', true);
+    return 'auth-expired';
+  }
+  lastSyncError = 'Belum tersinkron — akan sync saat ada sinyal.';
+  updateSyncStatus();
+  return 'error';
+}
+function syncNow(reason){
+  if(!authSession) return Promise.resolve('no-session');
+  if(pendingConflict){ updateSyncStatus(); return Promise.resolve('conflict'); }
+  if(!isOnline()){ updateSyncStatus(); return Promise.resolve('offline'); }
+  if(syncInProgress){ syncQueued = true; return Promise.resolve('queued'); }
+  syncInProgress = true;
+  updateSyncStatus();
+  return ensureUserId()
+    .then(fetchRemoteRow)
+    .then(reconcile)
+    .then(function(action){
+      lastSyncError = '';
+      if(reason === 'manual'){
+        if(action === 'uploaded') toast('Tersinkron — data HP ini sudah di database');
+        else if(action === 'downloaded') toast('Tersinkron — data terbaru dari database');
+        else if(action === 'conflict') toast('Ada konflik data — pilih data HP atau database');
+        else if(action === 'empty') toast('Database masih kosong — import backup atau tambah barang dulu');
+        else toast('Sudah tersinkron');
+      }
+      return action;
+    })
+    .catch(function(err){
+      var action = handleSyncFailure(err);
+      if(reason === 'manual' && action === 'error'){
+        toast('Sync gagal — perubahan tetap aman di HP dan akan dicoba lagi saat ada sinyal');
+      }
+      return action;
+    })
+    .then(function(action){
+      syncInProgress = false;
+      updateSyncStatus();
+      if(syncQueued){
+        syncQueued = false;
+        if(authSession && !pendingConflict && syncMeta.dirty) scheduleSync();
+      }
+      return action;
+    });
+}
+function resolveConflict(useLocal){
+  if(!pendingConflict || syncInProgress) return Promise.resolve('none');
+  var row = pendingConflict;
+  hideConflict();
+  syncInProgress = true;
+  updateSyncStatus();
+  var work = useLocal
+    ? ensureUserId().then(function(){ return uploadLocal((Number(row.version) || 0) + 1); })
+    : Promise.resolve().then(function(){ return downloadRemote(row); });
+  return work.then(function(action){
+    lastSyncError = '';
+    toast(useLocal ? 'Data HP ini dipakai dan tersinkron ke database'
+                   : 'Data database dipakai di HP ini');
+    return action;
+  }).catch(function(err){
+    var action = handleSyncFailure(err);
+    if(action === 'error'){
+      showConflict(row);
+      toast('Sync gagal — pilihanmu belum tersimpan, coba lagi saat ada sinyal');
+    }
+    return action;
+  }).then(function(action){
+    syncInProgress = false;
+    updateSyncStatus();
+    return action;
+  });
+}
+function performLogout(){
+  var token = authSession ? authSession.access_token : '';
+  var finish = function(){
+    authSession = null;
+    storeSession();
+    hideConflict();
+    showLogin('Sudah logout. Data lokal di HP ini tidak dihapus.', false);
+    updateSyncStatus();
+  };
+  if(token && isOnline()){
+    fetchJson(SUPABASE_URL + '/auth/v1/logout', {
+      method:'POST',
+      headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + token }
+    }).then(finish, finish);
+  } else {
+    finish();
+  }
+}
+function requestLogout(){
+  if(syncMeta.dirty || pendingConflict){
+    askConfirm('Masih ada perubahan yang belum tersinkron ke database. Logout sekarang? '
+      + 'Data lokal di HP ini tidak dihapus, dan perubahan itu baru tersinkron sesudah kamu login lagi dan ada sinyal.',
+      performLogout);
+    return;
+  }
+  performLogout();
+}
+function processAuthHash(params){
+  cleanHashFromUrl();
+  if(params.error || params.error_description){
+    showLogin('Login gagal: ' + (params.error_description || params.error) + '. Coba lagi.', true);
+    return Promise.resolve('error');
+  }
+  showLogin('Memproses login…', false);
+  return getUserWithToken(params.access_token).then(function(user){
+    if(!isOwnerUser(user)){
+      /* Bukan pemilik: cabut sesi itu dan jangan buka aplikasi. */
+      return fetchJson(SUPABASE_URL + '/auth/v1/logout', {
+        method:'POST',
+        headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + params.access_token }
+      }).catch(function(){ return null; }).then(function(){
+        authSession = null;
+        storeSession();
+        showLogin('Akun GitHub ' + (user && user.email ? user.email : 'itu')
+          + ' bukan pemilik Gudang PKS, jadi tidak bisa membuka data ini.', true);
+        return 'rejected';
+      });
+    }
+    authSession = sessionFromTokens(params, user);
+    storeSession();
+    showApp();
+    toast('Login berhasil — menyinkronkan data…');
+    return syncNow('login');
+  }).catch(function(){
+    authSession = null;
+    storeSession();
+    showLogin('Login belum bisa diperiksa. Pastikan ada sinyal, lalu coba login lagi.', true);
+    return 'error';
+  });
+}
+function bindAuthControls(){
+  var loginBtn = document.getElementById('btnLoginGithub');
+  if(loginBtn) loginBtn.href = loginUrl();
+  bindClick('btnSyncNow', function(){
+    if(!isOnline()){ toast('Offline — perubahan akan tersinkron saat ada sinyal'); updateSyncStatus(); return; }
+    syncNow('manual');
+  });
+  bindClick('btnLogout', requestLogout);
+  bindClick('btnConflictLocal', function(){ resolveConflict(true); });
+  bindClick('btnConflictRemote', function(){ resolveConflict(false); });
+  window.addEventListener('online', function(){
+    updateSyncStatus();
+    if(authSession) syncNow('online');
+  }, false);
+  window.addEventListener('offline', updateSyncStatus, false);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden || !authSession || !isOnline()) return;
+    var last = syncMeta.lastSyncAt ? new Date(syncMeta.lastSyncAt).getTime() : 0;
+    if(syncMeta.dirty || !last || Date.now() - last > 60000) syncNow('visible');
+  }, false);
+}
+function initAuth(){
+  loadSyncMeta();
+  bindAuthControls();
+  var params = parseHashParams(location.hash);
+  if(params.access_token || params.error || params.error_description){
+    return processAuthHash(params);
+  }
+  var stored = loadStoredSession();
+  if(stored){
+    /* Sesi tersimpan ada: langsung buka dari data lokal, tanpa menunggu
+       sinyal. Sync jalan di belakang kalau online. */
+    authSession = stored;
+    showApp();
+    if(isOnline()) syncNow('open');
+    else updateSyncStatus();
+    return Promise.resolve('session');
+  }
+  showLogin('', false);
+  return Promise.resolve('login');
+}
+
 
 /* ---------------- Bulan / periode ---------------- */
 function periodByKey(key){
@@ -1951,13 +1754,8 @@ function closeMonth(){
       toast('Bulan ditutup — sekarang bulan berjalan ' + periodLabel(nextKey));
     });
 }
-function resetToSeed(){
-  askConfirm('Reset ke stok asli? Daftar akan diganti lagi dengan 767 barang asli (Stok Awal Desember 2026, total 52.808), dan semua faktur, opname, alamat rak, serta bulan-bulan yang ada akan dikosongkan. Perubahan yang sudah kamu buat akan hilang — backup dulu kalau perlu.', function(){
-    applyState(seedState()); save(); refreshAll(); toast('Data dikembalikan ke stok asli 767 barang');
-  });
-}
 function clearAllData(){
-  askConfirm('Hapus SEMUA data barang, faktur, opname, dan alamat rak di HP ini? Tabel akan kosong dan kamu isi dari nol. Tindakan ini tidak bisa dibatalkan — backup dulu kalau perlu.', function(){
+  askConfirm('Hapus SEMUA data barang, faktur, opname, dan alamat rak? Tabel akan kosong, dan sesudah tersinkron database juga ikut kosong. Tindakan ini tidak bisa dibatalkan — backup dulu kalau perlu.', function(){
     applyState(emptyState()); save(); refreshAll(); toast('Semua data dihapus');
   });
 }
@@ -3790,8 +3588,8 @@ function exportOpnameCSV(id){
   toast('CSV Stock Opname diunduh');
 }
 function exportBackup(){
-  save();
-  var payload = { app:'Gudang PKS', version:8, seedVersion:SEED_VERSION, exportedAt:new Date().toISOString(),
+  suppressDirty = true; save(); suppressDirty = false;
+  var payload = { app:'Gudang PKS', version:9, exportedAt:new Date().toISOString(),
     items:items, periods:periods, currentPeriodKey:currentPeriodKey, selectedPeriodKey:selectedPeriodKey,
     masukInvoices:masukInvoices, keluarInvoices:keluarInvoices, opnames:opnames,
     locationMoves:locationMoves, keluarLog:keluarLog };
@@ -3809,7 +3607,7 @@ function onImportPicked(ev){
       if(!importState) throw new Error('format');
     }catch(e){ toast('File backup tidak valid'); return; }
     askConfirm('Import backup ini? ' + importState.items.length
-      + ' barang dari file akan MENGGANTI semua data sekarang di HP (termasuk faktur Draft/Final, opname, alamat rak, dan bulan-bulan).',
+      + ' barang dari file akan MENGGANTI semua data sekarang (termasuk faktur Draft/Final, opname, alamat rak, dan bulan-bulan), lalu tersinkron ke database saat ada sinyal.',
       function(){
         applyState(importState); importState = null;
         save(); refreshAll();
@@ -3876,7 +3674,8 @@ function bindAllControls(){
   var periodSelect = document.getElementById('periodSelect');
   periodSelect.addEventListener('change', function(){
     selectedPeriodKey = periodSelect.value;
-    save(); refreshAll();
+    suppressDirty = true; save(); suppressDirty = false;
+    refreshAll();
     toast(isSelectedOpen()
       ? 'Bulan berjalan: ' + periodLabel(selectedPeriodKey)
       : 'Melihat bulan ' + periodLabel(selectedPeriodKey) + ' (sudah ditutup, hanya bisa dilihat & dicetak)');
@@ -3917,7 +3716,6 @@ function bindAllControls(){
   bindClick('btnExportKeluar2', exportKeluarCSV);
   bindClick('btnExportOrder', exportOrderCSV);
   bindClick('btnPdfOrder', downloadReorderPdf);
-  bindClick('btnReset', resetToSeed);
   bindClick('btnClear', clearAllData);
   var imp = document.getElementById('importFile');
   if(imp) imp.addEventListener('change', onImportPicked, false);
@@ -4164,6 +3962,7 @@ function bindAllControls(){
 load();
 bindAllControls();
 refreshAll();
+initAuth();
 </script>
 </body>
 </html>
