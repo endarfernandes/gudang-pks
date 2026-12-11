@@ -2204,34 +2204,8 @@ function buildKartuRows(item, periodKey){
     if(op.periodKey !== periodKey) return;
     var lines = op.lines.filter(function(x){ return x.kode === item.kode; });
     if(!lines.length) return;
-    var sistem = 0, fisik = 0, counted = 0, selisih = 0, catatan = [];
-    lines.forEach(function(x){
-      sistem += Number(x.stokSistem)||0;
-      if(x.fisik != null){
-        counted++;
-        fisik += Number(x.fisik)||0;
-        selisih += (Number(x.fisik)||0) - (Number(x.stokSistem)||0);
-      }
-      if(x.catatan && catatan.indexOf(x.catatan) === -1) catatan.push(x.catatan);
-    });
-    var ket = 'Stock Opname';
-    if(op.petugas) ket += ' · Petugas ' + op.petugas;
-    ket += ' · Sistem ' + fmt(sistem);
-    if(counted === 0){
-      ket += ' · Belum dihitung';
-    } else if(counted < lines.length){
-      ket += ' · Fisik ' + fmt(fisik) + ' (baru ' + counted + ' dari ' + lines.length + ' alamat dihitung)'
-        + ' · Selisih sementara ' + (selisih>0?'+':'') + fmt(selisih)
-        + ' (' + (selisih===0 ? 'Cocok' : (selisih<0 ? 'Kurang' : 'Lebih')) + ')';
-    } else {
-      ket += ' · Fisik ' + fmt(fisik) + ' · '
-        + (selisih===0 ? 'Cocok, selisih 0'
-          : (selisih<0 ? 'Kurang' : 'Lebih') + ', selisih ' + (selisih>0?'+':'') + fmt(selisih));
-    }
-    if(op.status !== 'selesai') ket += ' · Draft';
-    if(catatan.length) ket += ' · ' + catatan.join('; ');
     events.push({ kind:'so', tanggalISO:op.tanggalISO || (periodKey+'-01'),
-      tanggalText:'', ts:'', no:'', masuk:0, keluar:0, keterangan:ket });
+      tanggalText:'', ts:'', no:'', masuk:0, keluar:0, keterangan:'Stock Opname' });
   });
   var kindOrder = { masuk:0, keluar:1, so:2 };
   events.sort(function(a,b){
