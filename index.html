@@ -171,9 +171,10 @@ details li{margin:6px 0;font-size:14px}
 .opname-line{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px 14px;margin-bottom:10px}
 .opname-line.selisih{border:2px solid var(--gold)}
 .opname-line .ol-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.opname-line .ol-nama{font-weight:700;font-size:14px;line-height:1.35}
-.opname-line .ol-kode{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.opname-line .ol-rak{font-size:12px;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+.opname-line .ol-main{flex:1;min-width:0}
+.opname-line .ol-nama{display:block;font-weight:700;font-size:14px;line-height:1.35;overflow-wrap:break-word}
+.opname-line .ol-kode{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.35}
+.opname-line .ol-rak{display:block;font-size:12px;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.35}
 .opname-line .ol-grid{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .opname-line .ol-sistem{font-size:14px;color:var(--muted)}
 .opname-line .ol-sistem strong{color:var(--text);font-family:Archivo,system-ui,sans-serif;font-size:16px}
@@ -2821,7 +2822,7 @@ function renderOpnameLines(op){
       var line = entry.line; var idx = entry.idx;
       var st = opnameLineStatus(line);
       return '<div class="opname-line'+((st==='kurang'||st==='lebih')?' selisih':'')+'" data-opname-row="'+idx+'">'
-        + '<div class="ol-top"><div><span class="ol-nama">'+esc(line.nama)+'</span>'
+        + '<div class="ol-top"><div class="ol-main"><span class="ol-nama">'+esc(line.nama)+'</span>'
         + '<span class="ol-kode">'+esc(line.kode)+'</span>'
         + (line.address ? '<span class="ol-rak">📍 '+esc(line.address)+'</span>' : '<span class="ol-kode">Tanpa alamat (belum dialokasikan)</span>')
         + '</div><span data-opname-badge="'+idx+'">'+opnameBadgeHtml(line)+'</span></div>'
