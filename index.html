@@ -199,6 +199,25 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 .stok-table th:nth-child(1){width:40%}
 .stok-table th:nth-child(2),.stok-table th:nth-child(3),.stok-table th:nth-child(4),.stok-table th:nth-child(5){width:15%}
 .stok-table .nama{overflow-wrap:break-word}
+/* ---------- Kartu Stock per barang ---------- */
+.stok-row{cursor:pointer}
+.stok-row:active td{background:var(--surface2)}
+.kartu-card{padding:18px 16px}
+.kartu-title{margin:0 0 14px;font-family:Archivo,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:.06em;text-align:center}
+.kartu-id{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
+.kartu-id .wide{grid-column:1/-1}
+.kartu-id dt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kartu-id dd{margin:2px 0 0;font-size:16px;font-weight:800;line-height:1.35;overflow-wrap:break-word}
+.kartu-id dd .rak-line,.kartu-id dd .rak-none{font-size:14px}
+.kartu-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:72dvh;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:10px}
+.kartu-table{min-width:660px}
+.kartu-table thead th{top:0;font-size:11px;letter-spacing:0;padding:10px 8px;white-space:nowrap}
+.kartu-table td{font-size:13px;padding:10px 8px;vertical-align:top}
+.kartu-table td.k-no{text-align:center;color:var(--muted);white-space:nowrap}
+.kartu-table td.k-tanggal{white-space:nowrap;font-weight:600}
+.kartu-table td.k-ket{font-weight:600;line-height:1.45;min-width:210px}
+.kartu-table tr.k-awal td{font-weight:800}
+.kartu-table tr.k-so td{background:var(--surface2)}
 @media(max-width:480px){
   th{padding:10px 8px}
   td{padding:10px 8px}
@@ -258,12 +277,13 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 
   <!-- ================= MENU: STOK (HANYA UNTUK MELIHAT) ================= -->
   <div class="view show" id="viewStok">
+   <div id="stokListWrap">
     <section class="stok-head">
       <div class="stok-head-row">
         <h2 id="stokTitle">Stok Barang</h2>
         <p class="summary" id="summaryText"></p>
       </div>
-      <p class="summary" style="margin:6px 0 0">Sisa Stok = Stok Awal + Masuk − Keluar (hanya faktur Final yang dihitung). Menu Stok ini <strong>hanya untuk melihat</strong> — tambah / edit barang dan alamat rak lewat menu <strong>Master Barang</strong>, catat barang lewat Barang Masuk / Barang Keluar.</p>
+      <p class="summary" style="margin:6px 0 0">Sisa Stok = Stok Awal + Masuk − Keluar (hanya faktur Final yang dihitung). Menu Stok ini <strong>hanya untuk melihat</strong> — tambah / edit barang dan alamat rak lewat menu <strong>Master Barang</strong>, catat barang lewat Barang Masuk / Barang Keluar. <strong>Ketuk satu barang</strong> untuk membuka <strong>Kartu Stock</strong>-nya.</p>
     </section>
     <div class="sticky-search">
       <input id="searchInput" class="search" type="search" placeholder="Cari kode, nama, atau alamat rak…" autocomplete="off" aria-label="Cari barang di stok">
@@ -314,6 +334,38 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
         <li>Rutin ketuk <strong>Backup JSON</strong> di atas, lalu simpan / kirim file-nya ke tempat aman saat ada sinyal.</li>
       </ol>
     </details>
+   </div>
+
+   <!-- KARTU STOCK 1 BARANG — dibuka dengan mengetuk barang di tabel Stok -->
+   <div id="kartuWrap" style="display:none">
+     <button type="button" class="btn btn-outline btn-sm" id="btnKembaliKartu" style="margin-bottom:12px">← Kembali ke daftar stok</button>
+     <section class="card kartu-card" aria-label="Kartu stock barang">
+       <h2 class="kartu-title">KARTU STOCK</h2>
+       <dl class="kartu-id">
+         <div class="wide"><dt>Nama Barang</dt><dd id="kartuNama"></dd></div>
+         <div><dt>Kode Barang</dt><dd id="kartuKode"></dd></div>
+         <div><dt>Satuan</dt><dd id="kartuSatuan"></dd></div>
+         <div class="wide"><dt>Alamat Rak</dt><dd id="kartuRak"></dd></div>
+       </dl>
+     </section>
+     <div class="kartu-scroll">
+       <table class="kartu-table" aria-label="Tabel kartu stock">
+         <thead>
+           <tr>
+             <th>No.</th>
+             <th>Tanggal</th>
+             <th class="num">Stok Awal</th>
+             <th class="num">Masuk</th>
+             <th class="num">Keluar</th>
+             <th class="num">Sisa</th>
+             <th>Keterangan</th>
+           </tr>
+         </thead>
+         <tbody id="kartuBody"></tbody>
+       </table>
+     </div>
+     <p class="summary" id="kartuNote"></p>
+   </div>
   </div>
 
   <!-- ================= MENU: BARANG MASUK — FAKTUR DRAFT / FINAL ================= -->
@@ -690,6 +742,8 @@ var editingMasukId = null;
 var editingKeluarId = null;
 var editingMasterId = null;
 var selectedOpnameId = null;
+var kartuItemId = null;
+var kartuScrollY = 0;
 var lokasiDraft = null;
 var pendingAction = null;
 var currentView = 'stok';
@@ -1737,7 +1791,7 @@ function applyState(st){
   opnames = st.opnames; locationMoves = st.locationMoves;
   fakturDraft = []; keluarDraft = [];
   editingMasukId = null; editingKeluarId = null; editingMasterId = null;
-  selectedOpnameId = null; lokasiDraft = null;
+  selectedOpnameId = null; lokasiDraft = null; kartuItemId = null;
   selectedId = { masuk:null, keluar:null, master:null, lokasi:null };
   rebuildTotals(); syncKeluarLog();
 }
@@ -2034,7 +2088,7 @@ function switchView(name){
     });
   }catch(e){}
   try{
-    if(name==='stok') renderTable();
+    if(name==='stok'){ if(kartuItemId) closeKartuStock(false); else renderTable(); }
     if(name==='masuk'){ renderPicker('masuk'); updateSelectedBox('masuk'); renderFakturDraft(); renderMasukHistory(); initMasukTanggal(); }
     if(name==='keluar'){ renderPicker('keluar'); updateSelectedBox('keluar'); renderKeluarDraft(); renderKeluarHistory(); initKeluarTanggal(); }
     if(name==='order') renderOrder();
@@ -2082,7 +2136,7 @@ function renderTable(){
   var html = '';
   list.forEach(function(it){
     var s = stockOf(it, selectedPeriodKey);
-    html += '<tr>'
+    html += '<tr class="stok-row" data-kartu-id="'+esc(it.id)+'" tabindex="0" role="button" aria-label="Buka Kartu Stock '+esc(it.nama)+'" title="Ketuk untuk membuka Kartu Stock">'
       + '<td><span class="nama">'+esc(it.nama)+'</span><span class="kode">'+esc(it.kode)+'</span>'+locationLinesHtml(it)+'</td>'
       + '<td class="num">'+fmt(s.awal)+'</td>'
       + '<td class="num num-masuk">'+fmt(s.masuk)+'</td>'
@@ -2091,6 +2145,157 @@ function renderTable(){
       + '</tr>';
   });
   body.innerHTML = html;
+}
+
+/* ---------------- Kartu Stock per barang ----------------
+   Dibuka dengan mengetuk barang di tabel Stok. Isi kartu untuk bulan yang
+   sedang dipilih: baris pertama Saldo Awal bulan itu, lalu setiap faktur
+   Final (Draft tidak dimasukkan dan tidak mengubah sisa) dan setiap hasil
+   Stock Opname barang ini, kronologis lama ke baru seperti kartu kertas.
+   Opname tidak mengubah sisa; penyesuaiannya muncul sebagai baris faktur
+   koreksi Masuk/Keluar tersendiri. */
+function satuanOf(nama){
+  var m = /\(([^()]*)\)\s*$/.exec(String(nama||''));
+  return m ? m[1].trim() : '';
+}
+function namaTanpaSatuan(nama){
+  return String(nama||'').replace(/\s*\([^()]*\)\s*$/, '').trim() || String(nama||'');
+}
+function kartuInvoiceQty(inv, kode){
+  var total = 0; var found = false; var addresses = [];
+  inv.items.forEach(function(x){
+    if(x.kode !== kode) return;
+    found = true;
+    total += Number(x.jumlah)||0;
+    if(x.address && addresses.indexOf(x.address) === -1) addresses.push(x.address);
+  });
+  return found ? { jumlah:total, addresses:addresses } : null;
+}
+function buildKartuRows(item, periodKey){
+  var awal = stockOf(item, periodKey).awal;
+  var events = [];
+  masukInvoices.forEach(function(inv){
+    if(inv.status !== 'final' || inv.periodKey !== periodKey) return;
+    var hit = kartuInvoiceQty(inv, item.kode);
+    if(!hit) return;
+    var ket;
+    if(inv.supplier && /^koreksi/i.test(inv.supplier)) ket = inv.supplier;
+    else ket = 'Masuk' + (inv.supplier ? ' dari ' + inv.supplier : '');
+    ket += ' · ' + inv.no + ' · Final';
+    if(hit.addresses.length) ket += ' · Rak ' + hit.addresses.join(', ');
+    events.push({ kind:'masuk', tanggalISO:inv.tanggalISO || (periodKey+'-01'),
+      tanggalText:inv.tanggalISO ? '' : (inv.tanggal||''), ts:inv.ts||'', no:inv.no||'',
+      masuk:hit.jumlah, keluar:0, keterangan:ket });
+  });
+  keluarInvoices.forEach(function(inv){
+    if(inv.status !== 'final' || inv.periodKey !== periodKey) return;
+    var hit = kartuInvoiceQty(inv, item.kode);
+    if(!hit) return;
+    var ket = 'Keluar ke Divisi ' + (inv.divisi || '—');
+    if(inv.penerima) ket += ' · Penerima ' + inv.penerima;
+    ket += ' · ' + inv.no + ' · Final';
+    if(inv.keterangan) ket += ' · ' + inv.keterangan;
+    if(hit.addresses.length) ket += ' · Rak ' + hit.addresses.join(', ');
+    events.push({ kind:'keluar', tanggalISO:inv.tanggalISO || (periodKey+'-01'),
+      tanggalText:inv.tanggalISO ? '' : (inv.tanggal||''), ts:inv.ts||'', no:inv.no||'',
+      masuk:0, keluar:hit.jumlah, keterangan:ket });
+  });
+  opnames.forEach(function(op){
+    if(op.periodKey !== periodKey) return;
+    var lines = op.lines.filter(function(x){ return x.kode === item.kode; });
+    if(!lines.length) return;
+    var sistem = 0, fisik = 0, counted = 0, selisih = 0, catatan = [];
+    lines.forEach(function(x){
+      sistem += Number(x.stokSistem)||0;
+      if(x.fisik != null){
+        counted++;
+        fisik += Number(x.fisik)||0;
+        selisih += (Number(x.fisik)||0) - (Number(x.stokSistem)||0);
+      }
+      if(x.catatan && catatan.indexOf(x.catatan) === -1) catatan.push(x.catatan);
+    });
+    var ket = 'Stock Opname';
+    if(op.petugas) ket += ' · Petugas ' + op.petugas;
+    ket += ' · Sistem ' + fmt(sistem);
+    if(counted === 0){
+      ket += ' · Belum dihitung';
+    } else if(counted < lines.length){
+      ket += ' · Fisik ' + fmt(fisik) + ' (baru ' + counted + ' dari ' + lines.length + ' alamat dihitung)'
+        + ' · Selisih sementara ' + (selisih>0?'+':'') + fmt(selisih)
+        + ' (' + (selisih===0 ? 'Cocok' : (selisih<0 ? 'Kurang' : 'Lebih')) + ')';
+    } else {
+      ket += ' · Fisik ' + fmt(fisik) + ' · '
+        + (selisih===0 ? 'Cocok, selisih 0'
+          : (selisih<0 ? 'Kurang' : 'Lebih') + ', selisih ' + (selisih>0?'+':'') + fmt(selisih));
+    }
+    if(op.status !== 'selesai') ket += ' · Draft';
+    if(catatan.length) ket += ' · ' + catatan.join('; ');
+    events.push({ kind:'so', tanggalISO:op.tanggalISO || (periodKey+'-01'),
+      tanggalText:'', ts:'', no:'', masuk:0, keluar:0, keterangan:ket });
+  });
+  var kindOrder = { masuk:0, keluar:1, so:2 };
+  events.sort(function(a,b){
+    if(a.tanggalISO !== b.tanggalISO) return a.tanggalISO < b.tanggalISO ? -1 : 1;
+    if(kindOrder[a.kind] !== kindOrder[b.kind]) return kindOrder[a.kind] - kindOrder[b.kind];
+    if(a.ts !== b.ts) return a.ts < b.ts ? -1 : 1;
+    return a.no < b.no ? -1 : (a.no > b.no ? 1 : 0);
+  });
+  var rows = [{ kind:'awal', tanggalISO:periodKey+'-01', tanggalText:'',
+    stokAwal:awal, masuk:0, keluar:0, sisa:awal,
+    keterangan:'Saldo Awal ' + periodLabel(periodKey) }];
+  var running = awal;
+  events.forEach(function(ev){
+    var sisaBaru = running + ev.masuk - ev.keluar;
+    rows.push({ kind:ev.kind, tanggalISO:ev.tanggalISO, tanggalText:ev.tanggalText,
+      stokAwal:running, masuk:ev.masuk, keluar:ev.keluar, sisa:sisaBaru,
+      keterangan:ev.keterangan });
+    running = sisaBaru;
+  });
+  return rows;
+}
+function renderKartuStock(){
+  var wrap = document.getElementById('kartuWrap');
+  if(!wrap) return;
+  var item = kartuItemId ? findItem(kartuItemId) : null;
+  if(!item){
+    wrap.style.display = 'none';
+    document.getElementById('stokListWrap').style.display = 'block';
+    return;
+  }
+  document.getElementById('stokListWrap').style.display = 'none';
+  wrap.style.display = 'block';
+  document.getElementById('kartuNama').textContent = namaTanpaSatuan(item.nama);
+  document.getElementById('kartuKode').textContent = item.kode;
+  document.getElementById('kartuSatuan').textContent = satuanOf(item.nama) || '—';
+  document.getElementById('kartuRak').innerHTML = locationLinesHtml(item);
+  var rows = buildKartuRows(item, selectedPeriodKey);
+  document.getElementById('kartuBody').innerHTML = rows.map(function(r, i){
+    return '<tr class="'+(r.kind==='awal' ? 'k-awal' : (r.kind==='so' ? 'k-so' : ''))+'">'
+      + '<td class="k-no">'+(i+1)+'</td>'
+      + '<td class="k-tanggal">'+esc(r.tanggalText || formatDateShort(r.tanggalISO))+'</td>'
+      + '<td class="num">'+fmt(r.stokAwal)+'</td>'
+      + '<td class="num num-masuk">'+(r.masuk ? fmt(r.masuk) : '—')+'</td>'
+      + '<td class="num num-keluar">'+(r.keluar ? fmt(r.keluar) : '—')+'</td>'
+      + '<td class="num sisa'+(r.sisa<=0?' habis':'')+'">'+fmt(r.sisa)+'</td>'
+      + '<td class="k-ket">'+esc(r.keterangan)+'</td>'
+      + '</tr>';
+  }).join('');
+  document.getElementById('kartuNote').textContent = rows.length === 1
+    ? 'Belum ada barang masuk / keluar Final dan Stock Opname untuk barang ini di ' + periodLabel(selectedPeriodKey) + ' — kartu baru berisi saldo awal.'
+    : 'Kartu Stock ' + periodLabel(selectedPeriodKey) + ' · hanya faktur Final yang mengubah sisa · hasil Stock Opname tidak mengubah sisa.';
+}
+function openKartuStock(id){
+  if(!findItem(id)) return;
+  kartuItemId = id;
+  try{ kartuScrollY = window.scrollY || 0; }catch(e){ kartuScrollY = 0; }
+  renderKartuStock();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function closeKartuStock(restoreScroll){
+  kartuItemId = null;
+  renderKartuStock();
+  renderTable();
+  try{ window.scrollTo(0, restoreScroll ? kartuScrollY : 0); }catch(e){}
 }
 
 /* ---------------- Pemilih barang Masuk / Keluar ---------------- */
@@ -3639,7 +3844,7 @@ function onImportPicked(ev){
 function refreshAll(){
   rebuildTotals();
   try{ renderPeriodBar(); }catch(e){}
-  try{ renderTable(); }catch(e){}
+  try{ renderTable(); renderKartuStock(); }catch(e){}
   try{ renderPicker('masuk'); renderPicker('keluar'); }catch(e){}
   try{ updateSelectedBox('masuk'); updateSelectedBox('keluar'); }catch(e){}
   try{ initMasukTanggal(); renderDraft('masuk'); renderMasukHistory(); }catch(e){}
@@ -3700,6 +3905,17 @@ function bindAllControls(){
   bindClick('btnTutupBulan', closeMonth);
 
   bindSearch('searchInput', renderTable);
+  var stokBody = document.getElementById('tableBody');
+  stokBody.addEventListener('click', function(ev){
+    var row = closestBtn(ev.target, 'tr[data-kartu-id]');
+    if(row) openKartuStock(row.getAttribute('data-kartu-id'));
+  }, false);
+  stokBody.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Enter' && ev.key !== ' ') return;
+    var row = closestBtn(ev.target, 'tr[data-kartu-id]');
+    if(row){ ev.preventDefault(); openKartuStock(row.getAttribute('data-kartu-id')); }
+  }, false);
+  bindClick('btnKembaliKartu', function(){ closeKartuStock(true); });
   bindSearch('masukSearch', function(){ renderPicker('masuk'); });
   bindSearch('keluarSearch', function(){ renderPicker('keluar'); });
   bindSearch('masukHistorySearch', renderMasukHistory);
