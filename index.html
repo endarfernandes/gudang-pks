@@ -105,8 +105,9 @@ details li{margin:6px 0;font-size:14px}
 .hidden-file{display:none}
 .habis{color:var(--red);font-weight:900}
 /* ---------- Menu / Tab (terkunci di atas) ---------- */
-.menubar{display:grid;grid-template-columns:repeat(6,1fr);margin:0 -16px 0;position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:2px solid var(--border);pointer-events:auto;isolation:isolate}
-.tab-btn{min-width:0;border:0;background:transparent;color:var(--muted);border-radius:0;padding:10px 4px;font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:14px;cursor:pointer;min-height:64px;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:rgba(245,158,11,.25);pointer-events:auto;position:relative;z-index:101;user-select:none;-webkit-user-select:none;appearance:none;-webkit-appearance:none}
+.menubar{display:flex;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px 0;position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:2px solid var(--border);pointer-events:auto;isolation:isolate}
+.menubar::-webkit-scrollbar{display:none}
+.tab-btn{flex:1 0 108px;min-width:0;border:0;background:transparent;color:var(--muted);border-radius:0;padding:10px 4px;font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:14px;cursor:pointer;min-height:64px;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:rgba(245,158,11,.25);pointer-events:auto;position:relative;z-index:101;user-select:none;-webkit-user-select:none;appearance:none;-webkit-appearance:none}
 .tab-btn:active{opacity:.82}
 .tab-btn.active,.tab-btn.active-gold{background:var(--gold);color:#141414}
 .view{display:none}
@@ -246,6 +247,44 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 .kartu-table td.k-ket{font-weight:600;line-height:1.45;min-width:210px}
 .kartu-table tr.k-awal td{font-weight:800}
 .kartu-table tr.k-so td{background:var(--surface2)}
+/* ---------- Pengisian Solar ---------- */
+.solar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.solar-head h2{margin:0;font-family:Archivo,system-ui,sans-serif;font-size:22px;font-weight:800}
+.solar-head .summary{margin:4px 0 0}
+.solar-toggle{flex:0 0 auto;min-width:156px;min-height:52px;font-size:16px}
+.solar-form-card{display:none;margin-top:12px}
+.solar-form-card.show{display:block}
+.solar-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:14px}
+.solar-field label{margin:0 0 5px}
+.solar-field input,.solar-field select{text-transform:none}
+.solar-field input#solarNoPolisi{text-transform:uppercase;font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:.02em}
+.solar-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.solar-actions .btn{flex:1 1 160px}
+.solar-summary{font-size:15px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+.solar-summary strong{color:var(--text);font-family:Archivo,system-ui,sans-serif}
+.solar-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:72dvh;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:14px}
+.solar-table{min-width:860px}
+.solar-table thead th{top:0;white-space:nowrap}
+.solar-table td{font-size:13px;padding:11px 12px}
+.solar-table td.solar-tanggal{white-space:nowrap;font-weight:600}
+.solar-plate{display:block;font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:14px;white-space:nowrap;letter-spacing:.02em}
+.solar-driver{display:block;font-weight:600;line-height:1.4;overflow-wrap:break-word}
+.solar-badge{display:inline-block;background:var(--gold);color:#141414;font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+.solar-table td.solar-num{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(--text)}
+.solar-aksi{white-space:nowrap}
+.solar-aksi .btn{margin-right:6px}
+.solar-aksi .btn:last-child{margin-right:0}
+.solar-field-wide{grid-column:1/-1}
+.solar-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.solar-breakdown{font-size:13px;color:var(--muted);margin:-4px 0 10px;line-height:1.6}
+.solar-breakdown strong{color:var(--text)}
+.solar-unit{display:block;font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:13px;line-height:1.35;overflow-wrap:break-word}
+.solar-unit-sub{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+@media(max-width:560px){
+  .solar-grid{grid-template-columns:1fr}
+  .solar-field-wide{grid-column:auto}
+  .solar-toggle{flex:1 1 100%}
+}
 @media(max-width:480px){
   th{padding:10px 8px}
   td{padding:10px 8px}
@@ -303,6 +342,7 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
     <button type="button" class="tab-btn" id="tabOrder" data-view="order">Perlu Diorder</button>
     <button type="button" class="tab-btn" id="tabOpname" data-view="opname">Stock Opname</button>
     <button type="button" class="tab-btn" id="tabMaster" data-view="master">Master Barang</button>
+    <button type="button" class="tab-btn" id="tabSolar" data-view="solar">Pengisian Solar</button>
   </nav>
 
   <!-- BLOK BULAN — tidak dikunci, ikut scroll ke atas -->
@@ -785,6 +825,102 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
     </section>
   </div>
 
+  <!-- ================= MENU: PENGISIAN SOLAR ================= -->
+  <div class="view" id="viewSolar">
+    <section class="solar-head" aria-label="Pengisian solar">
+      <div>
+        <h2>Pengisian Solar</h2>
+        <p class="summary">Daftar pengisian solar mobil dan unit alat, terbaru di atas.</p>
+      </div>
+      <button type="button" class="btn btn-gold solar-toggle" id="btnToggleSolarForm" aria-expanded="false" aria-controls="solarFormCard">＋ Isi Solar</button>
+    </section>
+
+    <section class="card solar-form-card" id="solarFormCard" aria-label="Form pengisian solar">
+      <h2 id="solarFormTitle">Isi Solar</h2>
+      <p class="muted" id="solarFormHint">Untuk mobil, semua kolom wajib diisi. Untuk unit alat, cukup Tanggal, Kapasitas, dan Total Solar. Kapasitas dan Total Solar dalam liter.</p>
+      <form id="solarForm" novalidate>
+        <div class="solar-grid">
+          <div class="solar-field solar-field-wide">
+            <label for="solarJenis">Jenis Pengisian *</label>
+            <select id="solarJenis" required>
+              <option value="mobil">Mobil Transportir</option>
+              <option value="genset-engine-room">Genset Engine Room</option>
+              <option value="loader-liugong-sortasi">Loader LiuGong Sortasi</option>
+              <option value="loader-liugong-proses">Loader LiuGong Proses</option>
+            </select>
+          </div>
+          <div class="solar-field">
+            <label for="solarTanggal">Tanggal *</label>
+            <input id="solarTanggal" type="date" required>
+          </div>
+          <div class="solar-field" id="solarFieldNoPolisi">
+            <label for="solarNoPolisi">No. Polisi *</label>
+            <input id="solarNoPolisi" placeholder="Contoh: KB 1234 AB" autocomplete="off" autocapitalize="characters" required>
+          </div>
+          <div class="solar-field" id="solarFieldNamaDriver">
+            <label for="solarNamaDriver">Nama Driver *</label>
+            <input id="solarNamaDriver" placeholder="Contoh: Budi Santoso" autocomplete="off" required>
+          </div>
+          <div class="solar-field" id="solarFieldTransportir">
+            <label for="solarTransportir">Transportir *</label>
+            <select id="solarTransportir" required>
+              <option value="KCPS">KCPS</option>
+              <option value="PNK">PNK</option>
+              <option value="SMS">SMS</option>
+            </select>
+          </div>
+          <div class="solar-field" id="solarFieldOperator" style="display:none">
+            <label for="solarOperator">Operator / Keterangan <span style="font-weight:400;color:var(--muted)">(opsional)</span></label>
+            <input id="solarOperator" placeholder="Contoh: Operator shift pagi" autocomplete="off">
+          </div>
+          <div class="solar-field">
+            <label for="solarKapasitas">Kapasitas (liter) *</label>
+            <input id="solarKapasitas" type="number" min="0" step="any" placeholder="Contoh: 200" inputmode="decimal" required>
+          </div>
+          <div class="solar-field">
+            <label for="solarTotal">Total Solar (liter) *</label>
+            <input id="solarTotal" type="number" min="0" step="any" placeholder="Contoh: 150" inputmode="decimal" required>
+          </div>
+        </div>
+        <div class="err-msg" id="solarError" role="alert"></div>
+        <div class="solar-actions">
+          <button type="submit" class="btn btn-gold" id="btnSolarSubmit">Simpan Pengisian Solar</button>
+          <button type="button" class="btn btn-outline" id="btnTutupSolarForm">Tutup</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="sticky-search">
+      <input id="solarSearch" class="search" type="search" placeholder="Cari No. Polisi, driver, transportir, atau nama unit…" autocomplete="off" aria-label="Cari data pengisian solar">
+    </div>
+    <div class="solar-chips" id="solarChips" role="group" aria-label="Filter jenis pengisian solar">
+      <button type="button" class="chip active" data-solar-filter="semua">Semua</button>
+      <button type="button" class="chip" data-solar-filter="mobil">Mobil</button>
+      <button type="button" class="chip" data-solar-filter="genset-engine-room">Genset</button>
+      <button type="button" class="chip" data-solar-filter="loader-liugong-sortasi">Loader Sortasi</button>
+      <button type="button" class="chip" data-solar-filter="loader-liugong-proses">Loader Proses</button>
+    </div>
+    <p class="solar-summary" id="solarSummary"></p>
+    <p class="solar-breakdown" id="solarBreakdown"></p>
+
+    <div class="solar-scroll">
+      <table class="solar-table" aria-label="Tabel pengisian solar">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Unit / No. Polisi</th>
+            <th>Driver / Operator</th>
+            <th>Transportir</th>
+            <th class="num">Kapasitas (liter)</th>
+            <th class="num">Total Solar (liter)</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="solarBody"></tbody>
+      </table>
+    </div>
+  </div>
+
 </main>
 <div class="toast" id="toast"></div>
 
@@ -815,6 +951,18 @@ var masukInvoices = [];
 var keluarInvoices = [];
 var opnames = [];
 var locationMoves = [];
+var solarRecords = [];
+var editingSolarId = null;
+var solarFormOpen = false;
+var solarFormDirty = false;
+var solarFilter = 'semua';
+var SOLAR_TRANSPORTIR = ['KCPS', 'PNK', 'SMS'];
+var SOLAR_JENIS = [
+  { value:'mobil', label:'Mobil Transportir', short:'Mobil' },
+  { value:'genset-engine-room', label:'Genset Engine Room', short:'Genset' },
+  { value:'loader-liugong-sortasi', label:'Loader LiuGong Sortasi', short:'Loader Sortasi' },
+  { value:'loader-liugong-proses', label:'Loader LiuGong Proses', short:'Loader Proses' }
+];
 var keluarLog = [];
 var fakturDraft = [];
 var keluarDraft = [];
@@ -966,6 +1114,30 @@ function normalizeOpname(op){
         catatan:String(x.catatan||'') };
     }) };
 }
+function normalizeSolarRecord(r){
+  if(!r) return null;
+  var tanggalISO = String(r.tanggalISO || r.tanggal || '').slice(0,10);
+  /* Data solar lama tanpa field jenis dianggap Mobil Transportir. */
+  var jenis = String(r.jenis || 'mobil').trim();
+  var jenisValid = SOLAR_JENIS.some(function(j){ return j.value === jenis; });
+  if(!jenisValid) return null;
+  var isMobil = jenis === 'mobil';
+  var noPolisi = isMobil ? String(r.noPolisi || '').trim().replace(/\s+/g,' ').toUpperCase() : '';
+  var namaDriver = isMobil ? String(r.namaDriver || '').trim().replace(/\s+/g,' ') : '';
+  var operator = isMobil ? '' : String(r.operator || r.keterangan || '').trim().replace(/\s+/g,' ');
+  var transportir = isMobil ? String(r.transportir || '').trim().toUpperCase() : '';
+  var kapasitas = Number(r.kapasitas);
+  var totalSolar = Number(r.totalSolar);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tanggalISO)) return null;
+  if(isMobil && (!noPolisi || !namaDriver)) return null;
+  if(isMobil && SOLAR_TRANSPORTIR.indexOf(transportir) === -1) return null;
+  if(isNaN(kapasitas) || kapasitas <= 0 || isNaN(totalSolar) || totalSolar <= 0) return null;
+  var safeId = (typeof r.id === 'string' && /^[a-zA-Z0-9_-]{1,60}$/.test(r.id)) ? r.id : uid();
+  return { id:safeId, jenis:jenis, tanggalISO:tanggalISO, noPolisi:noPolisi,
+    namaDriver:namaDriver, operator:operator, transportir:transportir,
+    kapasitas:kapasitas, totalSolar:totalSolar,
+    createdAt:String(r.createdAt || r.ts || ''), updatedAt:String(r.updatedAt || '') };
+}
 function normalizePeriod(p){
   if(!p || !p.key) return null;
   var awal = {};
@@ -978,7 +1150,7 @@ function emptyState(){
   var key = currentMonthKey();
   return { items:[], periods:[{key:key,status:'open',stokAwal:{}}],
     currentPeriodKey:key, selectedPeriodKey:key,
-    masukInvoices:[], keluarInvoices:[], opnames:[], locationMoves:[] };
+    masukInvoices:[], keluarInvoices:[], opnames:[], locationMoves:[], solarRecords:[] };
 }
 /* Ubah data tersimpan / file backup (format baru maupun lama) menjadi state. */
 function stateFromParsed(parsed){
@@ -993,6 +1165,10 @@ function stateFromParsed(parsed){
     return { id:String(m.id||uid()), ts:m.ts||'', kode:String(m.kode||''), nama:String(m.nama||''),
       from:normalizeAddress(m.from||''), to:normalizeAddress(m.to||''), jumlah:Number(m.jumlah)||0 };
   }) : [];
+  /* State lama belum punya solarRecords: mulai dari daftar kosong,
+     data barang/faktur/opname lama tidak diubah. */
+  st.solarRecords = (parsed && Array.isArray(parsed.solarRecords))
+    ? parsed.solarRecords.map(normalizeSolarRecord).filter(Boolean) : [];
   var rawPeriods = (parsed && Array.isArray(parsed.periods)) ? parsed.periods.map(normalizePeriod).filter(Boolean) : [];
   if(rawPeriods.length){
     st.periods = rawPeriods.sort(function(a,b){ return a.key < b.key ? -1 : 1; });
@@ -1056,8 +1232,10 @@ function applyState(st){
   currentPeriodKey = st.currentPeriodKey; selectedPeriodKey = st.selectedPeriodKey;
   masukInvoices = st.masukInvoices; keluarInvoices = st.keluarInvoices;
   opnames = st.opnames; locationMoves = st.locationMoves;
+  solarRecords = st.solarRecords || [];
   fakturDraft = []; keluarDraft = [];
   editingMasukId = null; editingKeluarId = null; editingMasterId = null;
+  editingSolarId = null; solarFormOpen = false; solarFormDirty = false; solarFilter = 'semua';
   selectedOpnameId = null; lokasiDraft = null; kartuItemId = null;
   selectedId = { masuk:null, keluar:null, master:null, lokasi:null };
   rebuildTotals(); syncKeluarLog();
@@ -1081,14 +1259,14 @@ function load(){
   suppressDirty = true; save(); suppressDirty = false;
 }
 function serializeState(){
-  return { version:9, items:items, periods:periods,
+  return { version:10, items:items, periods:periods,
     currentPeriodKey:currentPeriodKey, selectedPeriodKey:selectedPeriodKey,
     masukInvoices:masukInvoices, keluarInvoices:keluarInvoices, opnames:opnames,
-    locationMoves:locationMoves, keluarLog:keluarLog };
+    locationMoves:locationMoves, solarRecords:solarRecords, keluarLog:keluarLog };
 }
 function localHasData(){
   return items.length > 0 || masukInvoices.length > 0 || keluarInvoices.length > 0
-    || opnames.length > 0 || locationMoves.length > 0;
+    || opnames.length > 0 || locationMoves.length > 0 || solarRecords.length > 0;
 }
 function save(){
   rebuildTotals();
@@ -1400,7 +1578,7 @@ function downloadRemote(row){
 }
 function hasUnsavedWork(){
   return fakturDraft.length > 0 || keluarDraft.length > 0
-    || !!editingMasukId || !!editingKeluarId;
+    || !!editingMasukId || !!editingKeluarId || solarFormDirty;
 }
 function showConflict(row){
   pendingConflict = row;
@@ -1755,7 +1933,7 @@ function closeMonth(){
     });
 }
 function clearAllData(){
-  askConfirm('Hapus SEMUA data barang, faktur, opname, dan alamat rak? Tabel akan kosong, dan sesudah tersinkron database juga ikut kosong. Tindakan ini tidak bisa dibatalkan — backup dulu kalau perlu.', function(){
+  askConfirm('Hapus SEMUA data barang, faktur, opname, alamat rak, dan pengisian solar? Tabel akan kosong, dan sesudah tersinkron database juga ikut kosong. Tindakan ini tidak bisa dibatalkan — backup dulu kalau perlu.', function(){
     applyState(emptyState()); save(); refreshAll(); toast('Semua data dihapus');
   });
 }
@@ -1878,7 +2056,7 @@ function addressFromWidget(id){ return readAddressWidget(document.getElementById
 
 /* ---------------- Menu / Tab ---------------- */
 function switchView(name){
-  var views = ['stok','masuk','keluar','order','opname','master'];
+  var views = ['stok','masuk','keluar','order','opname','master','solar'];
   if(views.indexOf(name) === -1) name = 'stok';
   currentView = name;
   try{
@@ -1897,12 +2075,20 @@ function switchView(name){
     if(name==='order') renderOrder();
     if(name==='opname'){ initOpnameTanggal(); renderOpnameList(); if(selectedOpnameId) renderOpnameDetail(); }
     if(name==='master'){ renderMasterPicker(); updateMasterSelectedBox(); renderLokasiPicker(); renderLokasiEditor(); }
+    if(name==='solar') renderSolar();
+  }catch(e){}
+  try{
+    var menubar = document.getElementById('menubar');
+    var activeTab = document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1));
+    if(menubar && activeTab && menubar.scrollWidth > menubar.clientWidth){
+      menubar.scrollLeft = Math.max(0, activeTab.offsetLeft - 16);
+    }
   }catch(e){}
   try{ window.scrollTo(0,0); }catch(e){}
   return false;
 }
 function bindTabs(){
-  var map = [['tabStok','stok'],['tabMasuk','masuk'],['tabKeluar','keluar'],['tabOrder','order'],['tabOpname','opname'],['tabMaster','master']];
+  var map = [['tabStok','stok'],['tabMasuk','masuk'],['tabKeluar','keluar'],['tabOrder','order'],['tabOpname','opname'],['tabMaster','master'],['tabSolar','solar']];
   map.forEach(function(pair){
     var el = document.getElementById(pair[0]);
     if(!el || el._tabBound) return;
@@ -3508,6 +3694,333 @@ function downloadAddressLabel(address, item){
   toast('Label barcode ' + address + ' diunduh');
 }
 
+/* ---------------- Pengisian Solar ----------------
+   Satu daftar gabungan untuk Mobil Transportir dan unit alat (Genset
+   Engine Room, Loader LiuGong Sortasi, Loader LiuGong Proses).
+   Form input tersembunyi di balik tombol ＋ Isi Solar; yang terlihat
+   saat tab dibuka hanya search, filter, ringkasan, dan tabel daftar.
+   Data ikut state utama (solarRecords) sehingga ikut Backup JSON,
+   sync Supabase, dan tetap jalan offline. */
+function solarJenisInfo(value){
+  for(var i=0;i<SOLAR_JENIS.length;i++) if(SOLAR_JENIS[i].value===value) return SOLAR_JENIS[i];
+  return SOLAR_JENIS[0];
+}
+function solarUnitLabel(rec){
+  return rec.jenis==='mobil' ? rec.noPolisi : solarJenisInfo(rec.jenis).label;
+}
+function solarDriverLabel(rec){
+  return rec.jenis==='mobil' ? rec.namaDriver : (rec.operator || '');
+}
+function solarMatches(rec, rawQuery){
+  var q = String(rawQuery || '').toLowerCase().trim();
+  if(!q) return true;
+  var info = solarJenisInfo(rec.jenis);
+  var fields = [rec.noPolisi || '', rec.namaDriver || '', rec.operator || '',
+    rec.transportir || '', info.label, info.short];
+  var hay = fields.join(' ').toLowerCase();
+  var normFields = fields.map(normText);
+  var tokens = q.split(/\s+/);
+  for(var i=0;i<tokens.length;i++){
+    var t = tokens[i]; if(!t) continue;
+    if(hay.indexOf(t) !== -1) continue;
+    var nt = normText(t);
+    var hit = false;
+    if(nt){
+      for(var j=0;j<normFields.length;j++){
+        if(normFields[j].indexOf(nt) !== -1){ hit = true; break; }
+      }
+    }
+    if(!hit) return false;
+  }
+  return true;
+}
+function sortedSolarRecords(list){
+  return list.slice().sort(function(a,b){
+    if(a.tanggalISO !== b.tanggalISO) return a.tanggalISO < b.tanggalISO ? 1 : -1;
+    var ca = a.createdAt || ''; var cb = b.createdAt || '';
+    if(ca !== cb) return ca < cb ? 1 : -1;
+    return 0;
+  });
+}
+function renderSolarFormState(){
+  var card = document.getElementById('solarFormCard');
+  var toggle = document.getElementById('btnToggleSolarForm');
+  if(!card || !toggle) return;
+  card.classList.toggle('show', solarFormOpen);
+  toggle.textContent = solarFormOpen ? 'Tutup' : '＋ Isi Solar';
+  toggle.setAttribute('aria-expanded', solarFormOpen ? 'true' : 'false');
+  var jenisEl = document.getElementById('solarJenis');
+  var isMobil = !jenisEl || jenisEl.value === 'mobil';
+  var show = function(id, visible){
+    var el = document.getElementById(id);
+    if(el) el.style.display = visible ? '' : 'none';
+  };
+  show('solarFieldNoPolisi', isMobil);
+  show('solarFieldNamaDriver', isMobil);
+  show('solarFieldTransportir', isMobil);
+  show('solarFieldOperator', !isMobil);
+  var title = document.getElementById('solarFormTitle');
+  if(title) title.textContent = editingSolarId ? 'Edit Pengisian Solar' : 'Isi Solar';
+  var submit = document.getElementById('btnSolarSubmit');
+  if(submit) submit.textContent = editingSolarId ? 'Simpan Perubahan' : 'Simpan Pengisian Solar';
+  var hint = document.getElementById('solarFormHint');
+  if(hint){
+    hint.textContent = isMobil
+      ? 'Mobil Transportir: semua kolom wajib diisi. Kapasitas dan Total Solar dalam liter.'
+      : solarJenisInfo(jenisEl.value).label + ': cukup isi Tanggal, Kapasitas, dan Total Solar. Operator / Keterangan boleh dikosongkan.';
+  }
+}
+function renderSolar(){
+  var body = document.getElementById('solarBody');
+  if(!body) return;
+  renderSolarFormState();
+  document.querySelectorAll('#solarChips .chip').forEach(function(chip){
+    chip.classList.toggle('active', chip.getAttribute('data-solar-filter') === solarFilter);
+  });
+  var searchEl = document.getElementById('solarSearch');
+  var q = searchEl ? (searchEl.value || '') : '';
+  var filtered = solarRecords.filter(function(rec){
+    if(solarFilter !== 'semua' && rec.jenis !== solarFilter) return false;
+    return solarMatches(rec, q);
+  });
+  var list = sortedSolarRecords(filtered);
+  var totalTampil = list.reduce(function(s,r){ return s + (Number(r.totalSolar)||0); }, 0);
+  var summaryEl = document.getElementById('solarSummary');
+  if(summaryEl){
+    if(solarRecords.length === 0){
+      summaryEl.innerHTML = 'Belum ada data pengisian solar.';
+    } else if(list.length === solarRecords.length){
+      summaryEl.innerHTML = '<strong>' + fmt(list.length) + ' data tampil</strong> · Total Solar <strong>'
+        + fmt(totalTampil) + ' liter</strong>';
+    } else {
+      summaryEl.innerHTML = '<strong>' + fmt(list.length) + ' data tampil</strong> dari ' + fmt(solarRecords.length)
+        + ' data · Total Solar <strong>' + fmt(totalTampil) + ' liter</strong>';
+    }
+  }
+  var breakdownEl = document.getElementById('solarBreakdown');
+  if(breakdownEl){
+    if(list.length === 0){
+      breakdownEl.innerHTML = '';
+    } else {
+      var parts = [];
+      SOLAR_JENIS.forEach(function(info){
+        var subtotal = list.reduce(function(s,r){
+          return s + (r.jenis === info.value ? (Number(r.totalSolar)||0) : 0);
+        }, 0);
+        if(subtotal > 0) parts.push(esc(info.short) + ' <strong>' + fmt(subtotal) + ' liter</strong>');
+      });
+      breakdownEl.innerHTML = parts.length
+        ? 'Total per jenis (yang tampil): ' + parts.join(' · ') : '';
+    }
+  }
+  if(list.length === 0){
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px 16px;line-height:1.6">'
+      + (solarRecords.length === 0
+        ? '<strong>Belum ada data pengisian solar.</strong><br>Ketuk tombol <strong>＋ Isi Solar</strong> di atas untuk mencatat pengisian pertama.'
+        : 'Tidak ditemukan. Coba kata kunci atau filter lain.')
+      + '</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(function(rec){
+    var driver = solarDriverLabel(rec);
+    var unitCell = rec.jenis === 'mobil'
+      ? '<span class="solar-plate">' + esc(rec.noPolisi) + '</span><span class="solar-unit-sub">Mobil Transportir</span>'
+      : '<span class="solar-unit">' + esc(solarJenisInfo(rec.jenis).label) + '</span>';
+    return '<tr>'
+      + '<td class="solar-tanggal">' + esc(formatDateShort(rec.tanggalISO)) + '</td>'
+      + '<td>' + unitCell + '</td>'
+      + '<td><span class="solar-driver">' + esc(driver || '—') + '</span></td>'
+      + '<td>' + (rec.jenis === 'mobil'
+          ? '<span class="solar-badge">' + esc(rec.transportir) + '</span>' : '—') + '</td>'
+      + '<td class="num solar-num">' + fmt(rec.kapasitas) + '</td>'
+      + '<td class="num solar-num">' + fmt(rec.totalSolar) + '</td>'
+      + '<td class="solar-aksi">'
+      + '<button type="button" class="btn btn-outline btn-sm" data-solar-edit="' + esc(rec.id) + '">Edit</button>'
+      + '<button type="button" class="btn btn-red btn-sm" data-solar-delete="' + esc(rec.id) + '">Hapus</button>'
+      + '</td></tr>';
+  }).join('');
+}
+function resetSolarFields(){
+  document.getElementById('solarJenis').value = 'mobil';
+  document.getElementById('solarTanggal').value = todayStr();
+  document.getElementById('solarNoPolisi').value = '';
+  document.getElementById('solarNamaDriver').value = '';
+  document.getElementById('solarTransportir').value = 'KCPS';
+  document.getElementById('solarOperator').value = '';
+  document.getElementById('solarKapasitas').value = '';
+  document.getElementById('solarTotal').value = '';
+  var err = document.getElementById('solarError');
+  if(err) err.classList.remove('show');
+}
+function openSolarForm(rec){
+  editingSolarId = rec ? rec.id : null;
+  if(rec){
+    document.getElementById('solarJenis').value = rec.jenis;
+    document.getElementById('solarTanggal').value = rec.tanggalISO;
+    document.getElementById('solarNoPolisi').value = rec.noPolisi || '';
+    document.getElementById('solarNamaDriver').value = rec.namaDriver || '';
+    document.getElementById('solarTransportir').value =
+      SOLAR_TRANSPORTIR.indexOf(rec.transportir) !== -1 ? rec.transportir : 'KCPS';
+    document.getElementById('solarOperator').value = rec.operator || '';
+    document.getElementById('solarKapasitas').value = rec.kapasitas;
+    document.getElementById('solarTotal').value = rec.totalSolar;
+    var err = document.getElementById('solarError');
+    if(err) err.classList.remove('show');
+  } else {
+    resetSolarFields();
+  }
+  solarFormOpen = true;
+  solarFormDirty = false;
+  renderSolarFormState();
+  var card = document.getElementById('solarFormCard');
+  if(card) card.scrollIntoView({ behavior:'smooth', block:'start' });
+  setTimeout(function(){
+    var target = document.getElementById(!rec ? 'solarJenis'
+      : (rec.jenis === 'mobil' ? 'solarNoPolisi' : 'solarKapasitas'));
+    if(target) target.focus();
+  }, 250);
+}
+function closeSolarForm(){
+  solarFormOpen = false;
+  editingSolarId = null;
+  solarFormDirty = false;
+  resetSolarFields();
+  renderSolarFormState();
+}
+function toggleSolarForm(){
+  if(solarFormOpen) closeSolarForm();
+  else openSolarForm(null);
+}
+function showSolarError(msg, fieldId){
+  var err = document.getElementById('solarError');
+  if(err){ err.textContent = msg; err.classList.add('show'); }
+  var field = fieldId ? document.getElementById(fieldId) : null;
+  if(field){
+    field.scrollIntoView({ behavior:'smooth', block:'center' });
+    setTimeout(function(){ field.focus(); }, 250);
+  }
+}
+function isValidISODate(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if(!m) return false;
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.getFullYear() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1
+    && d.getDate() === Number(m[3]);
+}
+function saveSolarForm(ev){
+  if(ev) ev.preventDefault();
+  var jenis = document.getElementById('solarJenis').value;
+  var info = solarJenisInfo(jenis);
+  var isMobil = jenis === 'mobil';
+  var tanggalISO = document.getElementById('solarTanggal').value;
+  if(!tanggalISO){ showSolarError('Tanggal wajib diisi.', 'solarTanggal'); return; }
+  if(!isValidISODate(tanggalISO)){ showSolarError('Tanggal tidak valid — periksa lagi tanggalnya.', 'solarTanggal'); return; }
+  var noPolisi = document.getElementById('solarNoPolisi').value.trim().replace(/\s+/g,' ').toUpperCase();
+  var namaDriver = document.getElementById('solarNamaDriver').value.trim().replace(/\s+/g,' ');
+  var transportir = document.getElementById('solarTransportir').value;
+  var operator = document.getElementById('solarOperator').value.trim().replace(/\s+/g,' ');
+  if(isMobil){
+    if(!noPolisi){ showSolarError('No. Polisi wajib diisi untuk Mobil Transportir.', 'solarNoPolisi'); return; }
+    if(!namaDriver){ showSolarError('Nama Driver wajib diisi untuk Mobil Transportir.', 'solarNamaDriver'); return; }
+    if(SOLAR_TRANSPORTIR.indexOf(transportir) === -1){
+      showSolarError('Transportir wajib dipilih: KCPS, PNK, atau SMS.', 'solarTransportir'); return;
+    }
+  }
+  var kapasitasRaw = document.getElementById('solarKapasitas').value;
+  var kapasitas = Number(kapasitasRaw);
+  if(kapasitasRaw === '' || isNaN(kapasitas) || kapasitas <= 0){
+    showSolarError('Kapasitas wajib diisi dengan angka lebih dari 0 (liter).', 'solarKapasitas'); return;
+  }
+  var totalRaw = document.getElementById('solarTotal').value;
+  var totalSolar = Number(totalRaw);
+  if(totalRaw === '' || isNaN(totalSolar) || totalSolar <= 0){
+    showSolarError('Total Solar wajib diisi dengan angka lebih dari 0 (liter).', 'solarTotal'); return;
+  }
+  var now = new Date().toISOString();
+  var rec = null;
+  var wasEdit = !!editingSolarId;
+  if(editingSolarId){
+    rec = solarRecords.find(function(r){ return r.id === editingSolarId; }) || null;
+    if(!rec){
+      showSolarError('Data yang sedang diedit tidak ditemukan lagi. Tutup form lalu coba lagi.', null);
+      return;
+    }
+  } else {
+    rec = { id:uid(), createdAt:now };
+    solarRecords.push(rec);
+  }
+  rec.jenis = jenis;
+  rec.tanggalISO = tanggalISO;
+  rec.noPolisi = isMobil ? noPolisi : '';
+  rec.namaDriver = isMobil ? namaDriver : '';
+  rec.transportir = isMobil ? transportir : '';
+  rec.operator = isMobil ? '' : operator;
+  rec.kapasitas = kapasitas;
+  rec.totalSolar = totalSolar;
+  rec.updatedAt = now;
+  save();
+  /* Pastikan data yang baru disimpan terlihat di daftar. */
+  if(solarFilter !== 'semua' && solarFilter !== jenis) solarFilter = 'semua';
+  var searchEl = document.getElementById('solarSearch');
+  if(searchEl && searchEl.value && !solarMatches(rec, searchEl.value)) searchEl.value = '';
+  closeSolarForm();
+  renderSolar();
+  toast((wasEdit ? 'Perubahan tersimpan: ' : 'Pengisian solar tersimpan: ')
+    + solarUnitLabel(rec) + ' · ' + fmt(rec.totalSolar) + ' liter');
+}
+function editSolar(id){
+  var rec = solarRecords.find(function(r){ return r.id === id; });
+  if(!rec){ toast('Data pengisian solar tidak ditemukan'); return; }
+  openSolarForm(rec);
+}
+function deleteSolar(id){
+  var rec = solarRecords.find(function(r){ return r.id === id; });
+  if(!rec) return;
+  var driver = solarDriverLabel(rec);
+  askConfirm('Hapus data pengisian solar ' + solarUnitLabel(rec)
+    + (driver ? ' (' + driver + ')' : '')
+    + ' tanggal ' + formatDateShort(rec.tanggalISO)
+    + ', total ' + fmt(rec.totalSolar) + ' liter? Tindakan ini tidak bisa dibatalkan.',
+    function(){
+      var idx = solarRecords.indexOf(rec);
+      if(idx >= 0) solarRecords.splice(idx, 1);
+      if(editingSolarId === id) closeSolarForm();
+      save();
+      renderSolar();
+      toast('Data pengisian solar dihapus: ' + solarUnitLabel(rec));
+    });
+}
+function setSolarFilter(value){
+  var valid = value === 'semua' || SOLAR_JENIS.some(function(j){ return j.value === value; });
+  solarFilter = valid ? value : 'semua';
+  renderSolar();
+}
+function bindSolarControls(){
+  bindClick('btnToggleSolarForm', toggleSolarForm);
+  bindClick('btnTutupSolarForm', closeSolarForm);
+  bindSearch('solarSearch', renderSolar);
+  var form = document.getElementById('solarForm');
+  if(form){
+    form.addEventListener('submit', saveSolarForm, false);
+    form.addEventListener('input', function(){ solarFormDirty = true; }, false);
+    form.addEventListener('change', function(){ solarFormDirty = true; }, false);
+  }
+  var jenisEl = document.getElementById('solarJenis');
+  if(jenisEl) jenisEl.addEventListener('change', renderSolarFormState, false);
+  var chips = document.getElementById('solarChips');
+  if(chips) chips.addEventListener('click', function(ev){
+    var chip = closestBtn(ev.target, 'button[data-solar-filter]');
+    if(chip) setSolarFilter(chip.getAttribute('data-solar-filter'));
+  }, false);
+  var body = document.getElementById('solarBody');
+  if(body) body.addEventListener('click', function(ev){
+    var editBtn = closestBtn(ev.target, 'button[data-solar-edit]');
+    var delBtn = closestBtn(ev.target, 'button[data-solar-delete]');
+    if(editBtn) editSolar(editBtn.getAttribute('data-solar-edit'));
+    else if(delBtn) deleteSolar(delBtn.getAttribute('data-solar-delete'));
+  }, false);
+}
+
 /* ---------------- Export CSV, Backup & Import JSON ---------------- */
 function downloadFile(name, content, type){
   downloadBlob(new Blob([content], {type:type}), name);
@@ -3589,10 +4102,10 @@ function exportOpnameCSV(id){
 }
 function exportBackup(){
   suppressDirty = true; save(); suppressDirty = false;
-  var payload = { app:'Gudang PKS', version:9, exportedAt:new Date().toISOString(),
+  var payload = { app:'Gudang PKS', version:10, exportedAt:new Date().toISOString(),
     items:items, periods:periods, currentPeriodKey:currentPeriodKey, selectedPeriodKey:selectedPeriodKey,
     masukInvoices:masukInvoices, keluarInvoices:keluarInvoices, opnames:opnames,
-    locationMoves:locationMoves, keluarLog:keluarLog };
+    locationMoves:locationMoves, solarRecords:solarRecords, keluarLog:keluarLog };
   downloadFile('backup-gudang-pks-'+todayStr()+'.json', JSON.stringify(payload, null, 2), 'application/json');
   toast('Backup JSON diunduh — simpan baik-baik');
 }
@@ -3607,7 +4120,8 @@ function onImportPicked(ev){
       if(!importState) throw new Error('format');
     }catch(e){ toast('File backup tidak valid'); return; }
     askConfirm('Import backup ini? ' + importState.items.length
-      + ' barang dari file akan MENGGANTI semua data sekarang (termasuk faktur Draft/Final, opname, alamat rak, dan bulan-bulan), lalu tersinkron ke database saat ada sinyal.',
+      + ' barang dan ' + (importState.solarRecords ? importState.solarRecords.length : 0)
+      + ' data pengisian solar dari file akan MENGGANTI semua data sekarang (termasuk faktur Draft/Final, opname, alamat rak, pengisian solar, dan bulan-bulan), lalu tersinkron ke database saat ada sinyal.',
       function(){
         applyState(importState); importState = null;
         save(); refreshAll();
@@ -3636,6 +4150,7 @@ function refreshAll(){
     }
   }catch(e){}
   try{ renderMasterPicker(); updateMasterSelectedBox(); renderLokasiPicker(); renderLokasiEditor(); }catch(e){}
+  try{ renderSolar(); }catch(e){}
 }
 
 /* ---------------- Ikat semua kontrol (tanpa handler inline) ---------------- */
@@ -3661,6 +4176,7 @@ function bindSearch(id, fn){
 function bindAllControls(){
   bindTabs();
   buildAddressWidgets();
+  bindSolarControls();
 
   document.getElementById('confirmYes').addEventListener('click', function(){
     document.getElementById('confirmBar').classList.remove('show');
