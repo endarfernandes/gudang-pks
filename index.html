@@ -252,6 +252,8 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 .solar-head h2{margin:0;font-family:Archivo,system-ui,sans-serif;font-size:22px;font-weight:800}
 .solar-head .summary{margin:4px 0 0}
 .solar-toggle{flex:0 0 auto;min-width:156px;min-height:52px;font-size:16px}
+.solar-head-actions{display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.solar-print{min-height:52px;font-size:16px}
 .solar-form-card{display:none;margin-top:12px}
 .solar-form-card.show{display:block}
 .solar-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:14px}
@@ -283,7 +285,8 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 @media(max-width:560px){
   .solar-grid{grid-template-columns:1fr}
   .solar-field-wide{grid-column:auto}
-  .solar-toggle{flex:1 1 100%}
+  .solar-head-actions{flex:1 1 100%}
+  .solar-head-actions .btn{flex:1 1 140px;min-width:0}
 }
 @media(max-width:480px){
   th{padding:10px 8px}
@@ -830,9 +833,12 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
     <section class="solar-head" aria-label="Pengisian solar">
       <div>
         <h2>Pengisian Solar</h2>
-        <p class="summary">Daftar pengisian solar mobil dan unit alat, terbaru di atas.</p>
+        <p class="summary">Daftar pengisian solar mobil dan unit alat, terbaru di atas. Cetak PDF dipisah jadi 5 tabel: Genset, Loader, KCPS, PNK, dan SMS.</p>
       </div>
-      <button type="button" class="btn btn-gold solar-toggle" id="btnToggleSolarForm" aria-expanded="false" aria-controls="solarFormCard">＋ Isi Solar</button>
+      <div class="solar-head-actions">
+        <button type="button" class="btn btn-outline solar-print" id="btnPdfSolar">Cetak PDF</button>
+        <button type="button" class="btn btn-gold solar-toggle" id="btnToggleSolarForm" aria-expanded="false" aria-controls="solarFormCard">＋ Isi Solar</button>
+      </div>
     </section>
 
     <section class="card solar-form-card" id="solarFormCard" aria-label="Form pengisian solar">
@@ -4028,7 +4034,175 @@ function setSolarFilter(value){
   solarFilter = valid ? value : 'semua';
   renderSolar();
 }
+/* Cetak PDF Pengisian Solar: semua data tersimpan, dipisah jadi
+   5 tabel — Genset Engine Room, Loader (Sortasi + Proses satu tabel),
+   lalu mobil per Transportir KCPS / PNK / SMS. Baris kronologis
+   lama ke baru, tiap tabel ada subtotalnya, di akhir total keseluruhan.
+   Tabel kosong tetap ditampilkan supaya laporan lengkap. */
+function solarPdfGroups(){
+  var chrono = solarRecords.slice().sort(function(a,b){
+    if(a.tanggalISO !== b.tanggalISO) return a.tanggalISO < b.tanggalISO ? -1 : 1;
+    var ca = a.createdAt || ''; var cb = b.createdAt || '';
+    if(ca !== cb) return ca < cb ? -1 : 1;
+    return 0;
+  });
+  var defs = [
+    { title:'Genset Engine Room', kind:'unit',
+      match:function(r){ return r.jenis === 'genset-engine-room'; } },
+    { title:'Loader', kind:'unit',
+      match:function(r){ return r.jenis === 'loader-liugong-sortasi'
+        || r.jenis === 'loader-liugong-proses'; } },
+    { title:'KCPS', kind:'mobil',
+      match:function(r){ return r.jenis === 'mobil' && r.transportir === 'KCPS'; } },
+    { title:'PNK', kind:'mobil',
+      match:function(r){ return r.jenis === 'mobil' && r.transportir === 'PNK'; } },
+    { title:'SMS', kind:'mobil',
+      match:function(r){ return r.jenis === 'mobil' && r.transportir === 'SMS'; } }
+  ];
+  return defs.map(function(def){
+    var records = chrono.filter(def.match);
+    return {
+      title:def.title, kind:def.kind, records:records,
+      subtotal:records.reduce(function(s,r){ return s + (Number(r.totalSolar)||0); }, 0)
+    };
+  });
+}
+function downloadSolarPdf(){
+  var groups = solarPdfGroups();
+  var grandTotal = groups.reduce(function(s,g){ return s + g.subtotal; }, 0);
+  var pageWidth = 595; var pageHeight = 842; var margin = 42;
+  var contentWidth = pageWidth - margin*2;
+  var rightX = margin + contentWidth;
+  var pages = []; var cmds = []; var y = pageHeight - margin;
+  var pageNo = 1;
+  function textCmd(x, yy, text, size, bold){
+    return 'BT /F'+(bold?2:1)+' '+size+' Tf 1 0 0 1 '+x.toFixed(1)+' '+yy.toFixed(1)+' Tm ('+escapePdfText(text)+') Tj ET\n';
+  }
+  function rightTextCmd(right, yy, text, size, bold){
+    return textCmd(right - estimateTextWidth(text,size,bold), yy, text, size, bold);
+  }
+  function lineCmd(x1,y1,x2,y2){ return x1.toFixed(1)+' '+y1.toFixed(1)+' m '+x2.toFixed(1)+' '+y2.toFixed(1)+' l S\n'; }
+  function rectCmd(x,yy,w,h,gray){ return gray+' g '+x.toFixed(1)+' '+yy.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f 0 g\n'; }
+  function columnsFor(group){
+    if(group.kind === 'mobil'){
+      return [
+        {label:'No', x:margin, wrap:4},
+        {label:'Tanggal', x:margin+26, wrap:14},
+        {label:'No. Polisi', x:margin+96, wrap:18},
+        {label:'Nama Driver', x:margin+188, wrap:26},
+        {label:'Kapasitas (Ton)', right:margin+406, wrap:14},
+        {label:'Total Solar (Liter)', right:rightX-2, wrap:14}
+      ];
+    }
+    return [
+      {label:'No', x:margin, wrap:4},
+      {label:'Tanggal', x:margin+30, wrap:14},
+      {label:'Unit', x:margin+100, wrap:30},
+      {label:'Operator / Keterangan', x:margin+253, wrap:32},
+      {label:'Total Solar (Liter)', right:rightX-2, wrap:14}
+    ];
+  }
+  function cellsFor(group, rec, idx){
+    if(group.kind === 'mobil'){
+      return [String(idx+1), formatDateShort(rec.tanggalISO), rec.noPolisi || '-',
+        rec.namaDriver || '-', fmt(rec.kapasitas) + ' Ton', fmt(rec.totalSolar)];
+    }
+    return [String(idx+1), formatDateShort(rec.tanggalISO),
+      solarJenisInfo(rec.jenis).label, rec.operator || '-', fmt(rec.totalSolar)];
+  }
+  function startPage(){ cmds = ['0.72 G 0.5 w\n','0 G\n']; y = pageHeight - margin; }
+  function finishPage(){
+    var footer = 'Pengisian Solar  -  Halaman ' + pageNo;
+    cmds.push(textCmd((pageWidth-estimateTextWidth(footer,7,false))/2, 28, footer, 7, false));
+    pages.push(cmds.join(''));
+  }
+  function drawTableHeader(group){
+    var h = 20;
+    cmds.push(rectCmd(margin, y-h+6, contentWidth, h, 0.92));
+    cmds.push(lineCmd(margin, y-h+6, rightX, y-h+6));
+    cmds.push(lineCmd(margin, y+6, rightX, y+6));
+    columnsFor(group).forEach(function(col){
+      if(col.right) cmds.push(rightTextCmd(col.right, y-6, col.label, 9, true));
+      else cmds.push(textCmd(col.x+2, y-6, col.label, 9, true));
+    });
+    y -= h + 4;
+  }
+  function drawSectionHead(group, continued){
+    cmds.push(textCmd(margin, y, group.title + (continued ? ' (lanjutan)' : ''), 12, true));
+    cmds.push(rightTextCmd(rightX-2, y, fmt(group.records.length) + ' data', 9, false));
+    y -= 16;
+    drawTableHeader(group);
+  }
+  function newPage(group){
+    finishPage(); pageNo++; startPage();
+    cmds.push(textCmd(margin, y, 'Pengisian Solar (lanjutan)', 10, true));
+    y -= 24;
+    if(group) drawSectionHead(group, true);
+  }
+  startPage();
+  cmds.push(textCmd(margin, y, 'Pengisian Solar', 17, true));
+  y -= 10;
+  cmds.push(lineCmd(margin, y, rightX, y));
+  y -= 22;
+  var printInfo = new Date().toLocaleString('id-ID',
+    {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  cmds.push(textCmd(margin, y, 'Tanggal cetak :', 10, true));
+  cmds.push(textCmd(margin+128, y, printInfo, 10, false));
+  y -= 18;
+  cmds.push(textCmd(margin, y,
+    'Laporan dipisah per kelompok: Genset Engine Room, Loader, KCPS, PNK, dan SMS.', 9, false));
+  y -= 28;
+  groups.forEach(function(group){
+    /* Judul tabel + header + satu baris + subtotal harus muat,
+       kalau tidak tabel dimulai di halaman baru. */
+    if(y - 92 < 58) newPage(null);
+    drawSectionHead(group, false);
+    if(group.records.length === 0){
+      if(y - 16 < 58) newPage(group);
+      cmds.push(textCmd(margin+2, y-5, 'Belum ada data', 9, false));
+      cmds.push(lineCmd(margin, y-7, rightX, y-7));
+      y -= 16;
+    } else {
+      group.records.forEach(function(rec, idx){
+        var cols = columnsFor(group);
+        var cellLines = cellsFor(group, rec, idx).map(function(cell, ci){
+          return wrapPdfText(cell, cols[ci].wrap || 30);
+        });
+        var rowLines = Math.max.apply(null, cellLines.map(function(l){ return l.length; }).concat([1]));
+        var rowH = Math.max(16, rowLines*12+5);
+        if(y - rowH < 58) newPage(group);
+        var baseline = y - 5;
+        cellLines.forEach(function(lines, ci){
+          var col = cols[ci];
+          lines.forEach(function(lineText, li){
+            if(col.right) cmds.push(rightTextCmd(col.right, baseline-li*12, lineText, 9, false));
+            else cmds.push(textCmd(col.x+2, baseline-li*12, lineText, 9, false));
+          });
+        });
+        cmds.push(lineCmd(margin, y-rowH+9, rightX, y-rowH+9));
+        y -= rowH;
+      });
+    }
+    if(y - 34 < 58) newPage(group);
+    y -= 2;
+    cmds.push(lineCmd(margin, y+8, rightX, y+8));
+    cmds.push(textCmd(margin+2, y-6, 'Subtotal ' + group.title, 10, true));
+    cmds.push(rightTextCmd(rightX-2, y-6, fmt(group.subtotal) + ' liter', 10, true));
+    y -= 38;
+  });
+  if(y - 46 < 58) newPage(null);
+  cmds.push(lineCmd(margin, y+10, rightX, y+10));
+  cmds.push(lineCmd(margin, y+7, rightX, y+7));
+  cmds.push(textCmd(margin+2, y-10, 'TOTAL KESELURUHAN', 11, true));
+  cmds.push(rightTextCmd(rightX-2, y-10, fmt(grandTotal) + ' liter', 11, true));
+  cmds.push(lineCmd(margin, y-18, rightX, y-18));
+  finishPage();
+  downloadBlob(buildPdfBlob(pages, pageWidth, pageHeight),
+    'Pengisian-Solar-' + todayStr() + '.pdf');
+  toast('PDF Pengisian Solar diunduh');
+}
 function bindSolarControls(){
+  bindClick('btnPdfSolar', downloadSolarPdf);
   bindClick('btnToggleSolarForm', toggleSolarForm);
   bindClick('btnTutupSolarForm', closeSolarForm);
   bindSearch('solarSearch', renderSolar);
