@@ -837,7 +837,7 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 
     <section class="card solar-form-card" id="solarFormCard" aria-label="Form pengisian solar">
       <h2 id="solarFormTitle">Isi Solar</h2>
-      <p class="muted" id="solarFormHint">Untuk mobil, semua kolom wajib diisi. Untuk unit alat, cukup Tanggal, Kapasitas, dan Total Solar. Kapasitas dan Total Solar dalam liter.</p>
+      <p class="muted" id="solarFormHint">Untuk mobil, semua kolom wajib diisi — Kapasitas mobil dalam Ton, Total Solar dalam liter. Untuk unit alat, cukup Tanggal, Kapasitas (Liter), dan Total Solar (liter).</p>
       <form id="solarForm" novalidate>
         <div class="solar-grid">
           <div class="solar-field solar-field-wide">
@@ -874,11 +874,11 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
             <input id="solarOperator" placeholder="Contoh: Operator shift pagi" autocomplete="off">
           </div>
           <div class="solar-field">
-            <label for="solarKapasitas">Kapasitas (liter) *</label>
-            <input id="solarKapasitas" type="number" min="0" step="any" placeholder="Contoh: 200" inputmode="decimal" required>
+            <label for="solarKapasitas" id="solarKapasitasLabel">Kapasitas (Ton) *</label>
+            <input id="solarKapasitas" type="text" placeholder="Contoh: 10 atau 8,5" inputmode="decimal" autocomplete="off" required>
           </div>
           <div class="solar-field">
-            <label for="solarTotal">Total Solar (liter) *</label>
+            <label for="solarTotal">Total Solar (Liter) *</label>
             <input id="solarTotal" type="number" min="0" step="any" placeholder="Contoh: 150" inputmode="decimal" required>
           </div>
         </div>
@@ -911,8 +911,8 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
             <th>Unit / No. Polisi</th>
             <th>Driver / Operator</th>
             <th>Transportir</th>
-            <th class="num">Kapasitas (liter)</th>
-            <th class="num">Total Solar (liter)</th>
+            <th class="num">Kapasitas</th>
+            <th class="num">Total Solar</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -1126,8 +1126,8 @@ function normalizeSolarRecord(r){
   var namaDriver = isMobil ? String(r.namaDriver || '').trim().replace(/\s+/g,' ') : '';
   var operator = isMobil ? '' : String(r.operator || r.keterangan || '').trim().replace(/\s+/g,' ');
   var transportir = isMobil ? String(r.transportir || '').trim().toUpperCase() : '';
-  var kapasitas = Number(r.kapasitas);
-  var totalSolar = Number(r.totalSolar);
+  var kapasitas = parseDecimalInput(r.kapasitas);
+  var totalSolar = parseDecimalInput(r.totalSolar);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(tanggalISO)) return null;
   if(isMobil && (!noPolisi || !namaDriver)) return null;
   if(isMobil && SOLAR_TRANSPORTIR.indexOf(transportir) === -1) return null;
@@ -3701,6 +3701,22 @@ function downloadAddressLabel(address, item){
    saat tab dibuka hanya search, filter, ringkasan, dan tabel daftar.
    Data ikut state utama (solarRecords) sehingga ikut Backup JSON,
    sync Supabase, dan tetap jalan offline. */
+/* Angka desimal Indonesia: terima koma maupun titik (8,5 / 8.5),
+   termasuk ribuan bertitik (1.000,5). Kembalikan NaN bila tidak valid.
+   Dipakai untuk Kapasitas: Ton untuk Mobil Transportir, Liter untuk
+   unit alat; nilai yang disimpan tetap angka biasa. */
+function parseDecimalInput(raw){
+  if(typeof raw === 'number') return raw;
+  var s = String(raw == null ? '' : raw).trim().replace(/\s+/g,'');
+  if(!s) return NaN;
+  if(s.indexOf(',') !== -1 && s.indexOf('.') !== -1) s = s.replace(/\./g,'').replace(',','.');
+  else if(s.indexOf(',') !== -1) s = s.replace(',','.');
+  if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+function solarKapasitasLabel(rec){
+  return fmt(rec.kapasitas) + (rec.jenis === 'mobil' ? ' Ton' : ' Liter');
+}
 function solarJenisInfo(value){
   for(var i=0;i<SOLAR_JENIS.length;i++) if(SOLAR_JENIS[i].value===value) return SOLAR_JENIS[i];
   return SOLAR_JENIS[0];
@@ -3763,11 +3779,15 @@ function renderSolarFormState(){
   if(title) title.textContent = editingSolarId ? 'Edit Pengisian Solar' : 'Isi Solar';
   var submit = document.getElementById('btnSolarSubmit');
   if(submit) submit.textContent = editingSolarId ? 'Simpan Perubahan' : 'Simpan Pengisian Solar';
+  var kapLabel = document.getElementById('solarKapasitasLabel');
+  if(kapLabel) kapLabel.textContent = isMobil ? 'Kapasitas (Ton) *' : 'Kapasitas (Liter) *';
+  var kapInput = document.getElementById('solarKapasitas');
+  if(kapInput) kapInput.placeholder = isMobil ? 'Contoh: 10 atau 8,5' : 'Contoh: 200';
   var hint = document.getElementById('solarFormHint');
   if(hint){
     hint.textContent = isMobil
-      ? 'Mobil Transportir: semua kolom wajib diisi. Kapasitas dan Total Solar dalam liter.'
-      : solarJenisInfo(jenisEl.value).label + ': cukup isi Tanggal, Kapasitas, dan Total Solar. Operator / Keterangan boleh dikosongkan.';
+      ? 'Mobil Transportir: semua kolom wajib diisi. Kapasitas mobil dalam Ton (boleh desimal, contoh 8,5), Total Solar dalam liter.'
+      : solarJenisInfo(jenisEl.value).label + ': cukup isi Tanggal, Kapasitas tangki (Liter), dan Total Solar (liter). Operator / Keterangan boleh dikosongkan.';
   }
 }
 function renderSolar(){
@@ -3832,8 +3852,8 @@ function renderSolar(){
       + '<td><span class="solar-driver">' + esc(driver || '—') + '</span></td>'
       + '<td>' + (rec.jenis === 'mobil'
           ? '<span class="solar-badge">' + esc(rec.transportir) + '</span>' : '—') + '</td>'
-      + '<td class="num solar-num">' + fmt(rec.kapasitas) + '</td>'
-      + '<td class="num solar-num">' + fmt(rec.totalSolar) + '</td>'
+      + '<td class="num solar-num">' + solarKapasitasLabel(rec) + '</td>'
+      + '<td class="num solar-num">' + fmt(rec.totalSolar) + ' Liter</td>'
       + '<td class="solar-aksi">'
       + '<button type="button" class="btn btn-outline btn-sm" data-solar-edit="' + esc(rec.id) + '">Edit</button>'
       + '<button type="button" class="btn btn-red btn-sm" data-solar-delete="' + esc(rec.id) + '">Hapus</button>'
@@ -3862,7 +3882,7 @@ function openSolarForm(rec){
     document.getElementById('solarTransportir').value =
       SOLAR_TRANSPORTIR.indexOf(rec.transportir) !== -1 ? rec.transportir : 'KCPS';
     document.getElementById('solarOperator').value = rec.operator || '';
-    document.getElementById('solarKapasitas').value = rec.kapasitas;
+    document.getElementById('solarKapasitas').value = String(rec.kapasitas).replace('.', ',');
     document.getElementById('solarTotal').value = rec.totalSolar;
     var err = document.getElementById('solarError');
     if(err) err.classList.remove('show');
@@ -3927,9 +3947,11 @@ function saveSolarForm(ev){
     }
   }
   var kapasitasRaw = document.getElementById('solarKapasitas').value;
-  var kapasitas = Number(kapasitasRaw);
-  if(kapasitasRaw === '' || isNaN(kapasitas) || kapasitas <= 0){
-    showSolarError('Kapasitas wajib diisi dengan angka lebih dari 0 (liter).', 'solarKapasitas'); return;
+  var kapasitas = parseDecimalInput(kapasitasRaw);
+  if(String(kapasitasRaw).trim() === '' || isNaN(kapasitas) || kapasitas <= 0){
+    showSolarError(isMobil
+      ? 'Kapasitas wajib diisi dengan angka lebih dari 0 (Ton, contoh 10 atau 8,5).'
+      : 'Kapasitas wajib diisi dengan angka lebih dari 0 (Liter).', 'solarKapasitas'); return;
   }
   var totalRaw = document.getElementById('solarTotal').value;
   var totalSolar = Number(totalRaw);
