@@ -837,7 +837,7 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
 
     <section class="card solar-form-card" id="solarFormCard" aria-label="Form pengisian solar">
       <h2 id="solarFormTitle">Isi Solar</h2>
-      <p class="muted" id="solarFormHint">Untuk mobil, semua kolom wajib diisi — Kapasitas mobil dalam Ton, Total Solar dalam liter. Untuk unit alat, cukup Tanggal, Kapasitas (Liter), dan Total Solar (liter).</p>
+      <p class="muted" id="solarFormHint">Untuk mobil, semua kolom wajib diisi — Kapasitas mobil dalam Ton, Total Solar dalam liter. Untuk unit alat, cukup Tanggal dan Total Solar (liter), tanpa kapasitas.</p>
       <form id="solarForm" novalidate>
         <div class="solar-grid">
           <div class="solar-field solar-field-wide">
@@ -873,7 +873,7 @@ td.order-jml{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(
             <label for="solarOperator">Operator / Keterangan <span style="font-weight:400;color:var(--muted)">(opsional)</span></label>
             <input id="solarOperator" placeholder="Contoh: Operator shift pagi" autocomplete="off">
           </div>
-          <div class="solar-field">
+          <div class="solar-field" id="solarFieldKapasitas">
             <label for="solarKapasitas" id="solarKapasitasLabel">Kapasitas (Ton) *</label>
             <input id="solarKapasitas" type="text" placeholder="Contoh: 10 atau 8,5" inputmode="decimal" autocomplete="off" required>
           </div>
@@ -1131,7 +1131,11 @@ function normalizeSolarRecord(r){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(tanggalISO)) return null;
   if(isMobil && (!noPolisi || !namaDriver)) return null;
   if(isMobil && SOLAR_TRANSPORTIR.indexOf(transportir) === -1) return null;
-  if(isNaN(kapasitas) || kapasitas <= 0 || isNaN(totalSolar) || totalSolar <= 0) return null;
+  /* Kapasitas hanya untuk Mobil Transportir (Ton). Unit alat tidak punya
+     kapasitas: nilai lama diabaikan dan disimpan 0. */
+  if(isMobil && (isNaN(kapasitas) || kapasitas <= 0)) return null;
+  if(!isMobil) kapasitas = 0;
+  if(isNaN(totalSolar) || totalSolar <= 0) return null;
   var safeId = (typeof r.id === 'string' && /^[a-zA-Z0-9_-]{1,60}$/.test(r.id)) ? r.id : uid();
   return { id:safeId, jenis:jenis, tanggalISO:tanggalISO, noPolisi:noPolisi,
     namaDriver:namaDriver, operator:operator, transportir:transportir,
@@ -3703,8 +3707,8 @@ function downloadAddressLabel(address, item){
    sync Supabase, dan tetap jalan offline. */
 /* Angka desimal Indonesia: terima koma maupun titik (8,5 / 8.5),
    termasuk ribuan bertitik (1.000,5). Kembalikan NaN bila tidak valid.
-   Dipakai untuk Kapasitas: Ton untuk Mobil Transportir, Liter untuk
-   unit alat; nilai yang disimpan tetap angka biasa. */
+   Dipakai untuk Kapasitas Mobil Transportir dalam Ton; unit alat
+   (genset/loader) tidak punya kapasitas. Nilai disimpan angka biasa. */
 function parseDecimalInput(raw){
   if(typeof raw === 'number') return raw;
   var s = String(raw == null ? '' : raw).trim().replace(/\s+/g,'');
@@ -3715,7 +3719,7 @@ function parseDecimalInput(raw){
   return Number(s);
 }
 function solarKapasitasLabel(rec){
-  return fmt(rec.kapasitas) + (rec.jenis === 'mobil' ? ' Ton' : ' Liter');
+  return rec.jenis === 'mobil' ? fmt(rec.kapasitas) + ' Ton' : '—';
 }
 function solarJenisInfo(value){
   for(var i=0;i<SOLAR_JENIS.length;i++) if(SOLAR_JENIS[i].value===value) return SOLAR_JENIS[i];
@@ -3775,19 +3779,23 @@ function renderSolarFormState(){
   show('solarFieldNamaDriver', isMobil);
   show('solarFieldTransportir', isMobil);
   show('solarFieldOperator', !isMobil);
+  show('solarFieldKapasitas', isMobil);
   var title = document.getElementById('solarFormTitle');
   if(title) title.textContent = editingSolarId ? 'Edit Pengisian Solar' : 'Isi Solar';
   var submit = document.getElementById('btnSolarSubmit');
   if(submit) submit.textContent = editingSolarId ? 'Simpan Perubahan' : 'Simpan Pengisian Solar';
   var kapLabel = document.getElementById('solarKapasitasLabel');
-  if(kapLabel) kapLabel.textContent = isMobil ? 'Kapasitas (Ton) *' : 'Kapasitas (Liter) *';
+  if(kapLabel) kapLabel.textContent = 'Kapasitas (Ton) *';
   var kapInput = document.getElementById('solarKapasitas');
-  if(kapInput) kapInput.placeholder = isMobil ? 'Contoh: 10 atau 8,5' : 'Contoh: 200';
+  if(kapInput){
+    kapInput.placeholder = 'Contoh: 10 atau 8,5';
+    kapInput.required = isMobil;
+  }
   var hint = document.getElementById('solarFormHint');
   if(hint){
     hint.textContent = isMobil
       ? 'Mobil Transportir: semua kolom wajib diisi. Kapasitas mobil dalam Ton (boleh desimal, contoh 8,5), Total Solar dalam liter.'
-      : solarJenisInfo(jenisEl.value).label + ': cukup isi Tanggal, Kapasitas tangki (Liter), dan Total Solar (liter). Operator / Keterangan boleh dikosongkan.';
+      : solarJenisInfo(jenisEl.value).label + ': cukup isi Tanggal dan Total Solar (liter), tanpa kapasitas. Operator / Keterangan boleh dikosongkan.';
   }
 }
 function renderSolar(){
@@ -3882,7 +3890,8 @@ function openSolarForm(rec){
     document.getElementById('solarTransportir').value =
       SOLAR_TRANSPORTIR.indexOf(rec.transportir) !== -1 ? rec.transportir : 'KCPS';
     document.getElementById('solarOperator').value = rec.operator || '';
-    document.getElementById('solarKapasitas').value = String(rec.kapasitas).replace('.', ',');
+    document.getElementById('solarKapasitas').value =
+      rec.jenis === 'mobil' ? String(rec.kapasitas).replace('.', ',') : '';
     document.getElementById('solarTotal').value = rec.totalSolar;
     var err = document.getElementById('solarError');
     if(err) err.classList.remove('show');
@@ -3896,7 +3905,7 @@ function openSolarForm(rec){
   if(card) card.scrollIntoView({ behavior:'smooth', block:'start' });
   setTimeout(function(){
     var target = document.getElementById(!rec ? 'solarJenis'
-      : (rec.jenis === 'mobil' ? 'solarNoPolisi' : 'solarKapasitas'));
+      : (rec.jenis === 'mobil' ? 'solarNoPolisi' : 'solarTotal'));
     if(target) target.focus();
   }, 250);
 }
@@ -3946,12 +3955,14 @@ function saveSolarForm(ev){
       showSolarError('Transportir wajib dipilih: KCPS, PNK, atau SMS.', 'solarTransportir'); return;
     }
   }
-  var kapasitasRaw = document.getElementById('solarKapasitas').value;
-  var kapasitas = parseDecimalInput(kapasitasRaw);
-  if(String(kapasitasRaw).trim() === '' || isNaN(kapasitas) || kapasitas <= 0){
-    showSolarError(isMobil
-      ? 'Kapasitas wajib diisi dengan angka lebih dari 0 (Ton, contoh 10 atau 8,5).'
-      : 'Kapasitas wajib diisi dengan angka lebih dari 0 (Liter).', 'solarKapasitas'); return;
+  /* Kapasitas hanya untuk mobil (Ton); genset/loader tanpa kapasitas. */
+  var kapasitas = 0;
+  if(isMobil){
+    var kapasitasRaw = document.getElementById('solarKapasitas').value;
+    kapasitas = parseDecimalInput(kapasitasRaw);
+    if(String(kapasitasRaw).trim() === '' || isNaN(kapasitas) || kapasitas <= 0){
+      showSolarError('Kapasitas wajib diisi dengan angka lebih dari 0 (Ton, contoh 10 atau 8,5).', 'solarKapasitas'); return;
+    }
   }
   var totalRaw = document.getElementById('solarTotal').value;
   var totalSolar = Number(totalRaw);
